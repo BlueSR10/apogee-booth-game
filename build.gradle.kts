@@ -35,7 +35,7 @@ tasks.register<JavaExec>("botSweep") {
     description = "Plays rounds with bots of several skill levels and prints score statistics."
     classpath(jvmCompilation.output.allOutputs, jvmCompilation.runtimeDependencyFiles)
     mainClass.set("apogee.tools.SweepKt")
-    args = listOf((project.findProperty("rounds") ?: "3").toString())
+    args = listOf((project.findProperty("rounds") ?: "3").toString()) + listOfNotNull(project.findProperty("levels")?.toString())
     dependsOn("jvmMainClasses")
 }
 

@@ -84,10 +84,12 @@ class Kiosk(private val t: KioskTimings = KioskTimings()) {
                 aborted = true
                 enter(Mode.RESULT, Event.ROUND_END)
             }
+
             Mode.RESULT -> {
                 val limit = if (aborted) t.abortedResultTicks else t.resultTimeoutTicks
                 if (modeTicks >= limit) hardReset()
             }
+
             Mode.ATTRACT -> Unit
         }
         if (mode != Mode.ATTRACT && mode != Mode.PLAY && idleTicks >= t.idleToAttractTicks) hardReset()

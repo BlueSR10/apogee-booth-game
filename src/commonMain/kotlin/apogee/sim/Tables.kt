@@ -139,8 +139,10 @@ object Tables {
         -0.19509032201612872,
         -0.0980171403295605
     )
+
     /** Angular speeds in rad/s that the rotation steps below were derived from (documentation only). */
     val SPEEDS: DoubleArray = doubleArrayOf(0.45, 0.65, 0.85, 1.05, 1.3, 1.6)
+
     /** cos(w/60) and sin(w/60) for each speed: the per-tick rotation of an orbiting anchor. */
     val STEP_COS: DoubleArray = doubleArrayOf(
         0.9999718751318357,

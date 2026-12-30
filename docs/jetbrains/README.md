@@ -1,0 +1,20 @@
+# JetBrains tools in this project
+
+This page lists what was actually run, so every claim can be checked against a file in the repository.
+
+| Tool | What it did here | Evidence |
+|---|---|---|
+| **Kotlin 2.4.21 and the Kotlin Multiplatform Gradle plugin** (JetBrains) | One simulation compiled to JavaScript (Kotlin/JS IR, ES2015) for the browser and to JVM bytecode for bots and verification. `commonMain` is shared by both targets. | [build.gradle.kts](../../build.gradle.kts), `jvmTest` and `jsNodeTest` results in the README, [DETERMINISM.md](../DETERMINISM.md) |
+| **IntelliJ IDEA 2026.3.2 command-line formatter** (`bin/format.sh`) | Applied the Kotlin official code style to all 29 Kotlin files, then re-checked them in `-dry` mode (all well formed). | [format-check.log](format-check.log), [.editorconfig](../../.editorconfig), [.idea/codeStyles](../../.idea/codeStyles) |
+| **IntelliJ IDEA runtime (JBR 25)** | The JDK that runs Gradle, the tests and the bot tools. | `JAVA_HOME` in the commands in the README |
+| **Shared run configurations** | One-click Gradle tasks for IDE users: `jvmTest`, `jsNodeTest`, `jsBrowserDistribution`, `botSweep`. | [.run/](../../.run) |
+| **kotlinx.serialization, kotlinx-browser** (JetBrains libraries) | Settings, board persistence and the DOM bindings. | `build.gradle.kts` |
+| **JetBrains Mono** (OFL font) | Digits for altitude, timer and scores on screen. | [NOTICE](../../NOTICE) |
+
+## Tried but not working in this environment
+
+* `bin/inspect.sh` (headless inspections): the IDE opened a hand-written project model but stopped with "The JDK is not configured properly ... not found", so no inspection report is claimed.
+
+## Not used
+
+IntelliJ IDEA's graphical interface, JetBrains Air, Junie and Rider were not used to build this project, and no screenshots of them are included. The `.idea/` folder contains only shared code-style files; `.junie/` and `.air/` are absent because those tools were not run.

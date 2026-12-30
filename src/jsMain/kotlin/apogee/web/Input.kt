@@ -17,7 +17,11 @@ class Input(private val onGesture: () -> Unit, private val onOperator: () -> Uni
             val y = (e.clientY as Number).toDouble()
             if (x < 90.0 && y < 90.0) {
                 operatorArmed = true
-                operatorTimer = js("setTimeout")({ if (operatorArmed) { operatorArmed = false; onOperator() } }, 2000)
+                operatorTimer = js("setTimeout")({
+                    if (operatorArmed) {
+                        operatorArmed = false; onOperator()
+                    }
+                }, 2000)
                 return@addEventListener
             }
             onGesture()
@@ -66,6 +70,7 @@ class Input(private val onGesture: () -> Unit, private val onOperator: () -> Uni
     }
 
     companion object {
-        private val IGNORED = setOf("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Escape", "Tab", "Shift", "Control", "Alt", "Meta", "CapsLock")
+        private val IGNORED =
+            setOf("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Escape", "Tab", "Shift", "Control", "Alt", "Meta", "CapsLock")
     }
 }

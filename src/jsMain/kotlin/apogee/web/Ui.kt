@@ -21,7 +21,17 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         unit = min(height / 1080.0, width / 900.0)
     }
 
-    fun text(s: String, x: Double, y: Double, size: Double, color: String, weight: Int = 600, align: String = "left", mono: Boolean = false, baseline: String = "alphabetic") {
+    fun text(
+        s: String,
+        x: Double,
+        y: Double,
+        size: Double,
+        color: String,
+        weight: Int = 600,
+        align: String = "left",
+        mono: Boolean = false,
+        baseline: String = "alphabetic"
+    ) {
         ctx.font = "$weight ${size * unit}px ${if (mono) "'JetBrains Mono'" else "'Chakra Petch'"}, sans-serif"
         ctx.textAlign = align
         ctx.textBaseline = baseline
@@ -93,7 +103,16 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         if (ghost != null) {
             val d = (world.maxAlt - ghost.maxAlt).toInt()
             val ahead = d >= 0
-            text("HOUSE PRO  ${if (ahead) "+" else "-"}${fmt(kotlin.math.abs(d))} m", m, 196.0 * unit, 30.0, if (ahead) txt(palette.accent) else txt(palette.ghost), 700, "left", true)
+            text(
+                "HOUSE PRO  ${if (ahead) "+" else "-"}${fmt(kotlin.math.abs(d))} m",
+                m,
+                196.0 * unit,
+                30.0,
+                if (ahead) txt(palette.accent) else txt(palette.ghost),
+                700,
+                "left",
+                true
+            )
         }
         // layer
         val layer = Layers.indexAt(world.maxAlt)
@@ -109,7 +128,14 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         val pulse = if (low) 0.6 + 0.4 * sin(now * 10.0) else 1.0
         text("TIME", w - m, 70.0 * unit, 26.0, txt(palette.text, 0.75), 600, "right")
         text(clock(world.ticksLeft), w - m, 150.0 * unit, 84.0, if (low) txt(palette.danger, pulse) else txt(palette.text), 700, "right", true)
-        bar(w - m - 260.0 * unit, 168.0 * unit, 260.0 * unit, 10.0 * unit, world.ticksLeft.toDouble() / world.durationTicks, if (low) palette.danger else palette.accent)
+        bar(
+            w - m - 260.0 * unit,
+            168.0 * unit,
+            260.0 * unit,
+            10.0 * unit,
+            world.ticksLeft.toDouble() / world.durationTicks,
+            if (low) palette.danger else palette.accent
+        )
         text("SCORE ${fmt(world.score)}", w - m, 216.0 * unit, 32.0, txt(palette.accent2), 700, "right", true)
         // combo
         if (world.combo > 0) {
@@ -205,7 +231,14 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         ascentBar(px + 28.0 * unit, 750.0 * unit, 554.0 * unit, ascent, goal)
         ctx.fillStyle = "rgba(120,255,190,1)"
         ctx.fillRect(px + 28.0 * unit + 277.0 * unit - 2.0 * unit, 732.0 * unit, 4.0 * unit, 34.0 * unit)
-        text(if (aurora) "AURORA ACTIVE: perfect chains x2" else "Half way unlocks the AURORA: chains x2", px + 28.0 * unit, 808.0 * unit, 26.0, if (aurora) "rgba(120,255,190,1)" else txt(palette.text, 0.9), 700)
+        text(
+            if (aurora) "AURORA ACTIVE: perfect chains x2" else "Half way unlocks the AURORA: chains x2",
+            px + 28.0 * unit,
+            808.0 * unit,
+            26.0,
+            if (aurora) "rgba(120,255,190,1)" else txt(palette.text, 0.9),
+            700
+        )
         body("Demo: house pro run, score ${fmt(demoScore)}", x, h - 60.0 * unit, 26.0, txt(palette.text, 0.7))
     }
 

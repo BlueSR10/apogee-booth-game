@@ -1,0 +1,59 @@
+# Devpost submission text (English)
+
+Category: **Category 3 (Event Mini Game)**
+
+## Project name
+
+APOGEE
+
+## Tagline
+
+A one-button booth game: grab a passing satellite, fling yourself higher, and prove your score with a QR code, no server needed.
+
+## What it does
+
+APOGEE is a 75-second arcade game built to run unattended at a Cloud9 or JetBrains booth. You hold one button (any key, mouse, touch or gamepad button) to reel in the satellite the on-screen ring points at, and release to fling yourself upward at the speed you built. Every satellite is on its own orbit, so there are two timings to master: *when to grab* and *when to let go*. Catches that gain height chain into a multiplier. You climb through five atmosphere layers, from the Troposphere to the Exosphere, and a safety net rescues you when you fall.
+
+Around the game sits a booth kit that staff can actually run:
+
+* attract loop with a looping house-pro run and one-line captions, so nobody needs a tutorial;
+* a state machine that resets everything between visitors, ends the round if someone walks away, and keeps one full cycle under 100 seconds;
+* a leaderboard that never stores a score, only the button presses, and re-simulates every run when it is shown, so a tampered entry simply does not verify;
+* a result card with a QR code. Scanning it opens a page that replays the run on the phone, re-checks the score and shows it as verified. There is no account and nothing is uploaded;
+* a "house pro" ghost to beat on every course, which staff can replace with any visitor's round;
+* a shared **booth ascent** bar: everyone's altitude adds up, and at half of the daily goal the **aurora** unlocks for later players (perfect chains worth double). The flag travels inside the replay, so verification still works;
+* a hidden operator panel (volume, motion, color-blind palette, course, goal, export, hard reset, live statistics), a spectator scoreboard for a second display, offline operation after the first load, and accessibility settings.
+
+## How it was built and which JetBrains tools did what
+
+* **Kotlin Multiplatform (Kotlin 2.4.21, JetBrains)**: the entire rules engine is one Kotlin module compiled to JavaScript for the browser and to the JVM for bots, tests and verification. Sharing one codebase is what makes the verified leaderboard possible.
+* **IntelliJ IDEA 2026.3.2 command-line formatter**: applied the Kotlin official code style to all sources and re-checked them (`format-check.log` in the repository).
+* **IntelliJ IDEA runtime (JBR 25)** runs Gradle, the tests and the bot tools; shared run configurations for IDE users are in `.run/`.
+* **kotlinx.serialization and kotlinx-browser** (JetBrains libraries) for persistence and DOM access; **JetBrains Mono** for the on-screen digits.
+
+Not used: IntelliJ IDEA's graphical interface, JetBrains Air, Junie and Rider. The repository documents exactly what ran in `docs/jetbrains/README.md`.
+
+## Methodology (how the tool solves the category's problem)
+
+A booth game has to work with zero explanation, finish quickly, survive a whole day with nobody babysitting it, and produce scores that staff and visitors can trust. We turned each of those into something we could test:
+
+1. **Zero explanation**: a single input and a visible target ring. The attract loop plays a real run with captions.
+2. **Short rounds and a hard cycle limit**: 75 s round, 2.5 s countdown, 12 s result page. The kiosk state machine is pure code covered by unit tests; walking away ends a round after 20 seconds.
+3. **Stable all day**: no network after the first load, no external assets, bounded storage. We play hundreds of full rounds in headless Chromium and report heap growth and errors (see `docs/measurements`).
+4. **Trustworthy scores without a server**: the simulation is deterministic. It uses only addition, subtraction, multiplication, division, square root and floor on doubles, because trigonometry gives different results on the JVM and in JavaScript (we measured it, even between Node and Chromium). A conformance test replays twelve JVM-recorded runs on the JVM and in Node and requires an identical score and rolling state digest; the same runs were also verified inside Chromium.
+5. **Tuned difficulty**: a look-ahead bot, with adjustable timing jitter, plays seeded courses on the JVM. We used its score distributions to tune the physics so beginners still score a few hundred points and a precise player can reach the upper layers.
+
+## What is original
+
+All code, graphics and sounds are written for this project (graphics are drawn at run time, sounds are synthesized at run time). The only third-party files are three open fonts and one QR encoder, listed in `NOTICE`. The game uses no Riot Games assets or names and no GRID data.
+
+## Built with
+
+Kotlin, Kotlin Multiplatform, Kotlin/JS, Gradle, kotlinx.serialization, Canvas 2D, WebAudio, Service Worker, IntelliJ IDEA (command-line tools), JetBrains Mono
+
+## Try it
+
+* Play: `PLAY_URL`
+* Source (Apache-2.0): `REPO_URL`
+* Video: `VIDEO_URL`
+* Testing instructions: open the play link, hold any key, the mouse button or a touch to start. A round takes 75 seconds. To see the operator panel press Ctrl+Shift+O. To test a result link, scan the QR code at the end of a round or open `?r=<code>` from the result card.

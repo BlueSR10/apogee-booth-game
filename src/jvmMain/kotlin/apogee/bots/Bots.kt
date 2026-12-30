@@ -28,6 +28,7 @@ class MacroRunner(private val m: Macro) {
                 n++
                 return false
             }
+
             1 -> {
                 if (w.attached >= 0) {
                     phase = 2
@@ -41,6 +42,7 @@ class MacroRunner(private val m: Macro) {
                 }
                 return true
             }
+
             else -> {
                 if (n >= m.hold) {
                     done = true

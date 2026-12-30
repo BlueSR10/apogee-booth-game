@@ -55,12 +55,22 @@ class Spectator(canvas: dynamic) {
                 ui.text("TIME ${ui.clock(left)}", 80.0 * u, 500.0 * u, 54.0, "rgba(255,200,87,1)", 700, "left", true)
                 if (ghostAlt > 0) ui.text("HOUSE PRO ${ui.fmtScore(ghostAlt)} m", 80.0 * u, 570.0 * u, 40.0, "rgba(182,156,255,1)", 700, "left", true)
                 ui.bar(80.0 * u, 620.0 * u, 900.0 * u, 26.0 * u, alt / K.LIMIT_ALTITUDE, Palette.DEFAULT.accent)
-                for (i in 1 until Layers.FLOORS.size) ui.text(Layers.NAMES[i], 80.0 * u + 900.0 * u * (Layers.FLOORS[i] / K.LIMIT_ALTITUDE), 690.0 * u, 20.0, "rgba(255,255,255,0.7)", 600, "center")
+                for (i in 1 until Layers.FLOORS.size) ui.text(
+                    Layers.NAMES[i],
+                    80.0 * u + 900.0 * u * (Layers.FLOORS[i] / K.LIMIT_ALTITUDE),
+                    690.0 * u,
+                    20.0,
+                    "rgba(255,255,255,0.7)",
+                    600,
+                    "center"
+                )
             }
+
             "RESULT" -> {
                 ui.text(card.uppercase(), 80.0 * u, 360.0 * u, 100.0, "#ffffff", 700)
                 ui.text(ui.fmtScore(cardScore), 80.0 * u, 540.0 * u, 200.0, "rgba(255,200,87,1)", 700, "left", true)
             }
+
             else -> {
                 ui.text(if (mode == "READY") "GET READY" else "WALK UP AND HOLD A BUTTON", 80.0 * u, 400.0 * u, 80.0, "rgba(255,200,87,1)", 700)
                 ui.body("75 seconds. Five layers of sky. Beat the house pro.", 80.0 * u, 470.0 * u, 40.0, "rgba(255,255,255,0.9)")
@@ -122,7 +132,10 @@ class Viewer(private val canvas: dynamic, private val code: String) {
         val href = js("window.location.href") as String
         a.href = href.substringBefore('?')
         a.textContent = "Play APOGEE yourself"
-        a.setAttribute("style", "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:#ffc857;color:#07122e;font:700 20px 'Chakra Petch',sans-serif;text-decoration:none;cursor:pointer")
+        a.setAttribute(
+            "style",
+            "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:#ffc857;color:#07122e;font:700 20px 'Chakra Petch',sans-serif;text-decoration:none;cursor:pointer"
+        )
         doc.body.appendChild(a)
         js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
     }
@@ -138,10 +151,14 @@ class Viewer(private val canvas: dynamic, private val code: String) {
             if (!w.finished) {
                 acc += dt
                 var n = 0
-                while (acc >= K.DT && n < 5) { w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false); acc -= K.DT; n++ }
+                while (acc >= K.DT && n < 5) {
+                    w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false); acc -= K.DT; n++
+                }
             } else {
                 holdAfterEnd += dt
-                if (holdAfterEnd > 5.0) { world = World(rn.seed, rn.ticks, rn.variant); cursor[0] = 0; holdAfterEnd = 0.0; r.resetCamera() }
+                if (holdAfterEnd > 5.0) {
+                    world = World(rn.seed, rn.ticks, rn.variant); cursor[0] = 0; holdAfterEnd = 0.0; r.resetCamera()
+                }
             }
             r.frame(Scene(w, null, min(1.0, acc / K.DT), apogee.booth.Mode.PLAY, now, Palette.DEFAULT, false, false, w.aurora))
             ui.text("${ui.fmtScore(w.maxAlt.toInt())} m", 30.0 * u, 100.0 * u, 74.0, "#ffffff", 700, "left", true)

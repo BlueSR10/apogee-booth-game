@@ -14,12 +14,20 @@ class KioskTest {
         assertEquals(Mode.READY, k.mode)
         k.release()
         var total = 0
-        while (k.mode == Mode.READY) { k.tick(); total++ }
+        while (k.mode == Mode.READY) {
+            k.tick(); total++
+        }
         assertEquals(Mode.PLAY, k.mode)
-        repeat(4500) { k.tick(); total++; if (it % 30 == 0) { k.press(); k.release() } }
+        repeat(4500) {
+            k.tick(); total++; if (it % 30 == 0) {
+            k.press(); k.release()
+        }
+        }
         k.roundFinished()
         assertEquals(Mode.RESULT, k.mode)
-        while (k.mode == Mode.RESULT) { k.tick(); total++ }
+        while (k.mode == Mode.RESULT) {
+            k.tick(); total++
+        }
         assertEquals(Mode.ATTRACT, k.mode)
         assertTrue(total <= 120 * 60, "cycle took $total ticks")
     }

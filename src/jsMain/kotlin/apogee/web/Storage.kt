@@ -36,17 +36,35 @@ object Persist {
 
     private fun get(key: String): String? = js("window.localStorage.getItem")(key).unsafeCast<String?>().let { it }
     private fun put(key: String, v: String) {
-        try { js("window.localStorage.setItem")(key, v) } catch (e: dynamic) { console.warn("storage full or blocked") }
+        try {
+            js("window.localStorage.setItem")(key, v)
+        } catch (e: dynamic) {
+            console.warn("storage full or blocked")
+        }
     }
 
-    fun loadSettings(): Settings = try { get(SETTINGS)?.let { json.decodeFromString<Settings>(it) } ?: Settings() } catch (e: Throwable) { Settings() }
+    fun loadSettings(): Settings = try {
+        get(SETTINGS)?.let { json.decodeFromString<Settings>(it) } ?: Settings()
+    } catch (e: Throwable) {
+        Settings()
+    }
+
     fun saveSettings(s: Settings) = put(SETTINGS, json.encodeToString(s))
 
-    fun loadStore(): StoreData = try { get(STORE)?.let { json.decodeFromString<StoreData>(it) } ?: StoreData() } catch (e: Throwable) { StoreData() }
+    fun loadStore(): StoreData = try {
+        get(STORE)?.let { json.decodeFromString<StoreData>(it) } ?: StoreData()
+    } catch (e: Throwable) {
+        StoreData()
+    }
+
     fun saveStore(s: StoreData) = put(STORE, json.encodeToString(s))
 
     fun exportJson(s: StoreData): String = json.encodeToString(s)
-    fun importJson(text: String): StoreData? = try { json.decodeFromString<StoreData>(text) } catch (e: Throwable) { null }
+    fun importJson(text: String): StoreData? = try {
+        json.decodeFromString<StoreData>(text)
+    } catch (e: Throwable) {
+        null
+    }
 }
 
 fun nowMs(): Double = js("Date.now()").unsafeCast<Double>()

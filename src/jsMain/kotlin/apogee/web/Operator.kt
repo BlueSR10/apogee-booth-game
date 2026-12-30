@@ -38,7 +38,14 @@ class Operator(private val game: Game) {
         val avg = if (st.rounds > 0) st.cycleSecondsTotal / st.rounds else 0L
         val courses = StringBuilder()
         courses.append("<option value='-1'${if (s.courseMode < 0) " selected" else ""}>Auto (course of the day)</option>")
-        for (i in HouseRuns.ALL.indices) courses.append("<option value='$i'${if (s.courseMode == i) " selected" else ""}>Course ${i + 1}${if (st.houseOverrides.containsKey(i)) " (custom house ghost)" else ""}</option>")
+        for (i in HouseRuns.ALL.indices) courses.append(
+            "<option value='$i'${if (s.courseMode == i) " selected" else ""}>Course ${i + 1}${
+                if (st.houseOverrides.containsKey(
+                        i
+                    )
+                ) " (custom house ghost)" else ""
+            }</option>"
+        )
         root.innerHTML = """
 <div class="opbox">
  <h2>APOGEE operator panel</h2>
@@ -77,7 +84,9 @@ class Operator(private val game: Game) {
     private fun bind() {
         val s = game.settings
         fun el(id: String): dynamic = doc.getElementById(id)
-        el("op-vol").addEventListener("input", { _: dynamic -> s.volume = (el("op-vol").value.unsafeCast<String>().toDouble()) / 100.0; game.audio.volume = s.volume })
+        el("op-vol").addEventListener(
+            "input",
+            { _: dynamic -> s.volume = (el("op-vol").value.unsafeCast<String>().toDouble()) / 100.0; game.audio.volume = s.volume })
         el("op-music").addEventListener("change", { _: dynamic -> s.music = el("op-music").checked == true; game.audio.music = s.music })
         el("op-reduce").addEventListener("change", { _: dynamic -> s.reduceMotion = el("op-reduce").checked == true })
         el("op-safe").addEventListener("change", { _: dynamic -> s.safePalette = el("op-safe").checked == true })
@@ -91,7 +100,9 @@ class Operator(private val game: Game) {
         el("op-reset").addEventListener("click", { _: dynamic -> game.hardResetNow() })
         el("op-house").addEventListener("click", { _: dynamic -> game.recordHouseNext = !game.recordHouseNext; render() })
         el("op-clear").addEventListener("click", { _: dynamic ->
-            if (confirmClear) { game.clearBoard(); confirmClear = false } else confirmClear = true
+            if (confirmClear) {
+                game.clearBoard(); confirmClear = false
+            } else confirmClear = true
             render()
         })
         el("op-export").addEventListener("click", { _: dynamic -> download("apogee-booth-export.json", Persist.exportJson(game.store)) })

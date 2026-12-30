@@ -10,7 +10,9 @@ fun main(args: Array<String>) {
     val out = File(args[0])
     val candidates = (args.getOrNull(1) ?: "24").toInt()
     val want = (args.getOrNull(2) ?: "12").toInt()
+
     class Pick(val seed: Int, val score: Int, val alt: Int, val code: String)
+
     val picks = ArrayList<Pick>()
     for (i in 1..candidates) {
         val seed = 500 + i * 7

@@ -81,10 +81,15 @@ class Game(private val canvas: dynamic) {
     private var fps = 60.0
     var fpsMin = 60.0
         private set
+
     /** True when the page was opened with ?capture: no animation loop, frames are driven by [captureStep]. */
     val capture: Boolean = (js("new URLSearchParams(window.location.search).has('capture')") as Boolean)
     private var slowSeconds = 0.0
-    val channel: dynamic = try { js("new BroadcastChannel('apogee-booth')") } catch (e: dynamic) { null }
+    val channel: dynamic = try {
+        js("new BroadcastChannel('apogee-booth')")
+    } catch (e: dynamic) {
+        null
+    }
 
     val palette: Palette get() = if (settings.safePalette) Palette.SAFE else Palette.DEFAULT
 
@@ -98,7 +103,9 @@ class Game(private val canvas: dynamic) {
         }
     }
 
-    fun auroraOn(): Boolean { rollDay(); return store.ascent * 2L >= settings.goal }
+    fun auroraOn(): Boolean {
+        rollDay(); return store.ascent * 2L >= settings.goal
+    }
 
     fun start() {
         rollDay()
@@ -167,6 +174,7 @@ class Game(private val canvas: dynamic) {
                 if (t == 1 || t == 50 || t == 100) audio.count(1)
                 if (t == 149) audio.count(0)
             }
+
             Mode.PLAY -> {
                 val ar = autoRun
                 val h = if (ar != null) ar.pressedAt(world.tick, autoCursor) else held
@@ -176,6 +184,7 @@ class Game(private val canvas: dynamic) {
                 }
                 stepPlay(h)
             }
+
             Mode.RESULT -> Unit
         }
         if (before != kiosk.mode && kiosk.mode == Mode.PLAY) roundStartedAtMs = nowMs()
@@ -187,12 +196,14 @@ class Game(private val canvas: dynamic) {
                 audio.unlock()
                 prepareRound()
             }
+
             Kiosk.Event.ROUND_END -> finishRound()
             Kiosk.Event.TO_ATTRACT -> {
                 card = null
                 renderer.resetCamera()
                 startDemo(demoIndex + 1)
             }
+
             else -> Unit
         }
     }
@@ -275,7 +286,11 @@ class Game(private val canvas: dynamic) {
         val pct = Board.percentile(sameCourse, score)
         val base = if (settings.publicUrl.isNotBlank()) settings.publicUrl else publicBase()
         val url = "$base?r=$code"
-        val qr = try { Qr.matrix(url) } catch (e: Throwable) { null }
+        val qr = try {
+            Qr.matrix(url)
+        } catch (e: Throwable) {
+            null
+        }
         card = ResultCard(
             score, world.maxAlt.toInt(), world.layer, world.reachedLimit, Board.title(world.layer, world.reachedLimit),
             rank, sameCourse.size + 1, pct, callsign, code, url, qr, world.perfects, world.catches, world.falls,
@@ -283,7 +298,8 @@ class Game(private val canvas: dynamic) {
         )
         if (!aborted && verified) {
             store.entries.add(Entry(code, score, world.maxAlt.toInt(), nowMs().toLong(), callsign, courseIdx))
-            if (store.entries.size > 600) store.entries.sortByDescending { it.at }.also { while (store.entries.size > 500) store.entries.removeAt(store.entries.size - 1) }
+            if (store.entries.size > 600) store.entries.sortByDescending { it.at }
+                .also { while (store.entries.size > 500) store.entries.removeAt(store.entries.size - 1) }
             store.ascent += world.maxAlt.toLong()
             store.rounds++
             store.cycleSecondsTotal += ((nowMs() - roundStartedAtMs) / 1000.0).toLong() + 2L
@@ -318,16 +334,28 @@ class Game(private val canvas: dynamic) {
                 val s = Scene(demoWorld, null, alpha, Mode.ATTRACT, now, palette, reduce, false, auroraOn())
                 renderer.onEvents(demoWorld, palette, true)
                 renderer.frame(s)
-                ui.attract(now, todayTop(5), "TOP PILOTS  ·  COURSE ${courseIndexNow() + 1}", store.ascent, settings.goal, (now / 5.0).toInt(), demoScore, auroraOn())
+                ui.attract(
+                    now,
+                    todayTop(5),
+                    "TOP PILOTS  ·  COURSE ${courseIndexNow() + 1}",
+                    store.ascent,
+                    settings.goal,
+                    (now / 5.0).toInt(),
+                    demoScore,
+                    auroraOn()
+                )
             }
+
             Mode.READY -> {
                 renderer.frame(Scene(world, ghost, alpha, Mode.READY, now, palette, reduce, true, world.aurora))
                 ui.countdown(kiosk.countdownProgress(), now)
             }
+
             Mode.PLAY -> {
                 renderer.frame(Scene(world, ghost, alpha, Mode.PLAY, now, palette, reduce, true, world.aurora))
                 ui.hud(world, ghost, now, store.ascent, settings.goal, hintRounds <= 3 && world.tick < 60 * 14)
             }
+
             Mode.RESULT -> {
                 renderer.clearBanner()
                 renderer.frame(Scene(world, ghost, 1.0, Mode.RESULT, now, palette, reduce, false, world.aurora))
@@ -351,9 +379,21 @@ class Game(private val canvas: dynamic) {
         ui.text(c.callsign.uppercase(), x, 540.0 * u, 44.0, rgba(p.accent, 1.0), 700)
         ui.body("Rank #${c.rank} of ${c.total} on today's course  ·  you beat ${c.percentile}% of pilots", x, 590.0 * u, 34.0, rgba(p.text, 0.95))
         val diff = c.score - c.houseScore
-        ui.body(if (diff > 0) "You beat the house pro by ${ui.fmtScore(diff)} points" else if (diff == 0) "You matched the house pro" else "House pro: ${ui.fmtScore(c.houseScore)}  ·  ${ui.fmtScore(-diff)} points to catch",
-            x, 640.0 * u, 34.0, rgba(if (diff >= 0) p.accent2 else p.ghost, 1.0), weight = 700)
-        ui.body("Catches ${c.catches}  ·  Perfect chains ${c.perfects}  ·  Best x${c.bestCombo}  ·  Net rescues ${c.falls}", x, 700.0 * u, 30.0, rgba(p.text, 0.8))
+        ui.body(
+            if (diff > 0) "You beat the house pro by ${ui.fmtScore(diff)} points" else if (diff == 0) "You matched the house pro" else "House pro: ${
+                ui.fmtScore(
+                    c.houseScore
+                )
+            }  ·  ${ui.fmtScore(-diff)} points to catch",
+            x, 640.0 * u, 34.0, rgba(if (diff >= 0) p.accent2 else p.ghost, 1.0), weight = 700
+        )
+        ui.body(
+            "Catches ${c.catches}  ·  Perfect chains ${c.perfects}  ·  Best x${c.bestCombo}  ·  Net rescues ${c.falls}",
+            x,
+            700.0 * u,
+            30.0,
+            rgba(p.text, 0.8)
+        )
         if (c.verified) ui.body("Run verified by replay", x, 750.0 * u, 28.0, rgba(p.accent, 0.95), weight = 700)
         // QR
         val qx = ui.w - 560.0 * u
@@ -404,19 +444,51 @@ class Game(private val canvas: dynamic) {
     }
 
     // test and recording hooks (see tools/)
-    fun forceInput(v: Boolean?) { forced = v }
-    fun autoplay(code: String?) { autoRun = code?.let { Codec.decode(it)?.run }; autoCursor[0] = 0 }
-    fun fastForward(n: Int) { repeat(n) { tickOnce() } }
-    fun captureStep(ticks: Int, now: Double) { fastForward(ticks); render(now, 0.0) }
-    fun verify(code: String): String { val d = Codec.decode(code) ?: return "decode-failed"; val o = Replay.simulate(d.run) ?: return "sim-failed"; return "${o.score}/${d.claimedScore} ${o.digest}/${d.claimedDigest}" }
-    fun setAscent(m: Double) { store.ascent = m.toLong(); store.ascentDay = dayNumber() }
-    fun captureResize(q: Double) { renderer.quality = q }
-    fun debugState(): String = "{\"mode\":\"${kiosk.mode}\",\"modeTicks\":${kiosk.modeTicks},\"tick\":${world.tick},\"alt\":${world.maxAlt.toInt()},\"score\":${world.score},\"rounds\":${store.rounds},\"layer\":${world.layer},\"catches\":${world.catches},\"falls\":${world.falls},\"entries\":${store.entries.size},\"fps\":${fps.toInt()},\"course\":${courseIndexNow()},\"ghostAlt\":${ghost?.maxAlt?.toInt() ?: -1}}"
+    fun forceInput(v: Boolean?) {
+        forced = v
+    }
+
+    fun autoplay(code: String?) {
+        autoRun = code?.let { Codec.decode(it)?.run }; autoCursor[0] = 0
+    }
+
+    fun fastForward(n: Int) {
+        repeat(n) { tickOnce() }
+    }
+
+    fun captureStep(ticks: Int, now: Double) {
+        fastForward(ticks); render(now, 0.0)
+    }
+
+    fun verify(code: String): String {
+        val d = Codec.decode(code) ?: return "decode-failed";
+        val o = Replay.simulate(d.run) ?: return "sim-failed"; return "${o.score}/${d.claimedScore} ${o.digest}/${d.claimedDigest}"
+    }
+
+    fun setAscent(m: Double) {
+        store.ascent = m.toLong(); store.ascentDay = dayNumber()
+    }
+
+    fun captureResize(q: Double) {
+        renderer.quality = q
+    }
+
+    fun debugState(): String =
+        "{\"mode\":\"${kiosk.mode}\",\"modeTicks\":${kiosk.modeTicks},\"tick\":${world.tick},\"alt\":${world.maxAlt.toInt()},\"score\":${world.score},\"rounds\":${store.rounds},\"layer\":${world.layer},\"catches\":${world.catches},\"falls\":${world.falls},\"entries\":${store.entries.size},\"fps\":${fps.toInt()},\"course\":${courseIndexNow()},\"ghostAlt\":${ghost?.maxAlt?.toInt() ?: -1}}"
 
     // operator-facing helpers
     fun fpsNow(): Double = fps
-    fun hardResetNow() { kiosk.hardReset(); handleEvent(kiosk.takeEvent()) }
-    fun clearBoard() { store.entries.clear(); store.ascent = 0; store.rounds = 0; store.aborted = 0; store.cycleSecondsTotal = 0; Persist.saveStore(store) }
-    fun save() { Persist.saveSettings(settings); Persist.saveStore(store); audio.volume = settings.volume; audio.music = settings.music }
+    fun hardResetNow() {
+        kiosk.hardReset(); handleEvent(kiosk.takeEvent())
+    }
+
+    fun clearBoard() {
+        store.entries.clear(); store.ascent = 0; store.rounds = 0; store.aborted = 0; store.cycleSecondsTotal = 0; Persist.saveStore(store)
+    }
+
+    fun save() {
+        Persist.saveSettings(settings); Persist.saveStore(store); audio.volume = settings.volume; audio.music = settings.music
+    }
+
     fun courseName(): String = "Course ${courseIndexNow() + 1}"
 }

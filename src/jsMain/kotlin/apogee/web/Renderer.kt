@@ -29,7 +29,17 @@ class Scene(
     val aurora: Boolean = false,
 )
 
-private class Particle(var x: Double, var y: Double, var vx: Double, var vy: Double, var life: Double, val max: Double, val size: Double, val color: IntArray, val ring: Boolean)
+private class Particle(
+    var x: Double,
+    var y: Double,
+    var vx: Double,
+    var vy: Double,
+    var life: Double,
+    val max: Double,
+    val size: Double,
+    val color: IntArray,
+    val ring: Boolean
+)
 
 /** Draws the world with Canvas2D. All randomness here is visual only; the simulation never sees it. */
 class Renderer(private val canvas: dynamic) {
@@ -151,7 +161,9 @@ class Renderer(private val canvas: dynamic) {
     private fun sx(wx: Double) = w / 2.0 + (wx - camX) * scale
     private fun sy(wy: Double) = h * 0.70 - (wy - camY) * scale
 
-    fun clearBanner() { layerBanner = 0.0 }
+    fun clearBanner() {
+        layerBanner = 0.0
+    }
 
     fun addShake(v: Double) {
         shake = max(shake, v)

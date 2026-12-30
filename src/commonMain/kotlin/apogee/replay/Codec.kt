@@ -74,9 +74,11 @@ object Codec {
             if (n == data.size) data = data.copyOf(n * 2)
             data[n++] = v.toByte()
         }
+
         fun addInt(v: Int) {
             add(v ushr 24); add(v ushr 16); add(v ushr 8); add(v)
         }
+
         fun addVar(v: Int) {
             var x = v
             while (x >= 128) {
@@ -85,6 +87,7 @@ object Codec {
             }
             add(x)
         }
+
         fun toArray(): ByteArray = data.copyOf(n)
     }
 

@@ -6,6 +6,7 @@ import apogee.replay.Replay
 /** Plays many rounds with bots of different skill and prints score distributions (used to tune difficulty). */
 fun main(args: Array<String>) {
     val seeds = (args.getOrNull(0) ?: "3").toInt()
+    val only = args.getOrNull(1)?.split(",")
     val levels = listOf(
         Triple("pro", 0, 1),
         Triple("good", 3, 2),
@@ -13,6 +14,7 @@ fun main(args: Array<String>) {
         Triple("novice", 12, 8),
     )
     for ((name, jitter, topK) in levels) {
+        if (only != null && name !in only) continue
         val scores = ArrayList<Int>()
         val layers = ArrayList<Int>()
         var limit = 0

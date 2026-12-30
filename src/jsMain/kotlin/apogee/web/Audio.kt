@@ -16,9 +16,13 @@ class Audio {
     private var reelOsc: dynamic = null
     private var reelGain: dynamic = null
     var volume = 0.7
-        set(v) { field = clamp(v, 0.0, 1.0); master?.gain?.value = field }
+        set(v) {
+            field = clamp(v, 0.0, 1.0); master?.gain?.value = field
+        }
     var music = true
-        set(v) { field = v; padGain?.gain?.value = if (v) 0.05 else 0.0 }
+        set(v) {
+            field = v; padGain?.gain?.value = if (v) 0.05 else 0.0
+        }
 
     /** Must be called from a user gesture handler. */
     fun unlock() {
@@ -135,18 +139,42 @@ class Audio {
         src.stop(t0 + dur + 0.05)
     }
 
-    fun grab() { tone(220.0, 0.12, "triangle", 0.16, 0.0, 440.0); noise(0.08, 2200.0, 0.12) }
-    fun release() { tone(520.0, 0.18, "sine", 0.12, 0.0, 180.0); noise(0.2, 900.0, 0.08) }
+    fun grab() {
+        tone(220.0, 0.12, "triangle", 0.16, 0.0, 440.0); noise(0.08, 2200.0, 0.12)
+    }
+
+    fun release() {
+        tone(520.0, 0.18, "sine", 0.12, 0.0, 180.0); noise(0.2, 900.0, 0.08)
+    }
+
     fun perfect(combo: Int) {
         val steps = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16)
         val f = 440.0 * 2.0.pow(steps[(combo - 1).coerceIn(0, steps.size - 1)] / 12.0)
         tone(f, 0.25, "triangle", 0.2)
         tone(f * 1.5, 0.3, "sine", 0.12, 0.06)
     }
-    fun net() { tone(180.0, 0.4, "sawtooth", 0.18, 0.0, 60.0); noise(0.35, 400.0, 0.2) }
-    fun layer() { for (i in 0 until 4) tone(330.0 * 2.0.pow(i * 4.0 / 12.0), 0.5, "sine", 0.14, i * 0.09) }
-    fun limit() { for (i in 0 until 7) tone(440.0 * 2.0.pow(i * 2.0 / 12.0), 0.6, "triangle", 0.16, i * 0.07) }
-    fun count(n: Int) { tone(if (n == 0) 880.0 else 440.0, if (n == 0) 0.35 else 0.12, "square", 0.08) }
-    fun finish() { tone(392.0, 0.2, "triangle", 0.16); tone(523.0, 0.2, "triangle", 0.16, 0.12); tone(659.0, 0.4, "triangle", 0.18, 0.24) }
-    fun tick() { tone(1200.0, 0.03, "square", 0.04) }
+
+    fun net() {
+        tone(180.0, 0.4, "sawtooth", 0.18, 0.0, 60.0); noise(0.35, 400.0, 0.2)
+    }
+
+    fun layer() {
+        for (i in 0 until 4) tone(330.0 * 2.0.pow(i * 4.0 / 12.0), 0.5, "sine", 0.14, i * 0.09)
+    }
+
+    fun limit() {
+        for (i in 0 until 7) tone(440.0 * 2.0.pow(i * 2.0 / 12.0), 0.6, "triangle", 0.16, i * 0.07)
+    }
+
+    fun count(n: Int) {
+        tone(if (n == 0) 880.0 else 440.0, if (n == 0) 0.35 else 0.12, "square", 0.08)
+    }
+
+    fun finish() {
+        tone(392.0, 0.2, "triangle", 0.16); tone(523.0, 0.2, "triangle", 0.16, 0.12); tone(659.0, 0.4, "triangle", 0.18, 0.24)
+    }
+
+    fun tick() {
+        tone(1200.0, 0.03, "square", 0.04)
+    }
 }

@@ -12,6 +12,13 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 | License | Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
 | Stack | Kotlin Multiplatform 2.4.21 (JS + JVM), Gradle 9.7.0, Canvas2D, WebAudio |
 
+<p align="center">
+  <img src="docs/media/attract.jpg" alt="Attract screen with title, top pilots and booth ascent" width="49%">
+  <img src="docs/media/play.jpg" alt="Mid-round view in the Mesosphere with a perfect chain running" width="49%">
+  <img src="docs/media/result.jpg" alt="Result card with score, rank and the QR code that replays the run" width="49%">
+  <img src="docs/media/aurora.jpg" alt="Aurora unlocked by the booth's shared climb" width="49%">
+</p>
+
 ## How it plays
 
 * **HOLD** the button (any key, mouse, touch or gamepad button): the tether latches onto the satellite the ring is pointing at and reels you in. Reeling in while you swing speeds you up.

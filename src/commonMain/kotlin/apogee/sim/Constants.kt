@@ -19,7 +19,7 @@ object K {
     const val ROPE_MIN = 46.0
     const val REEL_SPEED = 85.0
     const val LOOKAHEAD = 0.22
-    const val BUFFER_TICKS = 9
+    const val BUFFER_TICKS = 15
 
     const val NET_DROP = 250.0
     const val NET_BOOST = 360.0
