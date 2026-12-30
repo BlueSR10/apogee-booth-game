@@ -90,6 +90,9 @@ class Game(private val canvas: dynamic) {
     private var roundsThisSession = 0
     private var hintRounds = 0
     private var verifyTick = 0
+
+    /** Capture mode only: flat (tick, event bits, combo) triples used to place synthesized sound effects in the demo video. */
+    val eventLog: dynamic = js("[]")
     private var lastBroadcast = 0.0
     private var fps = 60.0
     var fpsMin = 60.0
@@ -278,6 +281,11 @@ class Game(private val canvas: dynamic) {
 
     private fun soundFor(ev: Int) {
         if (ev == 0) return
+        if (capture) {
+            eventLog.push(world.tick)
+            eventLog.push(ev)
+            eventLog.push(world.combo)
+        }
         if (ev and Ev.GRAB != 0) audio.grab()
         if (ev and Ev.RELEASE != 0) audio.release()
         if (ev and Ev.PERFECT != 0) audio.perfect(world.combo)
@@ -575,6 +583,12 @@ class Game(private val canvas: dynamic) {
         val o = Replay.simulate(d.run) ?: return "sim-failed"; return "${o.score}/${d.claimedScore} ${o.digest}/${d.claimedDigest}"
     }
 
+    fun takeEvents(): dynamic {
+        val out = eventLog.slice()
+        eventLog.length = 0
+        return out
+    }
+
     fun setCourse(i: Int) { settings.courseMode = i }
 
     /** Test hook: fills the board with [n] entries that reuse the house runs, then re-checks them like a fresh load. */
@@ -595,7 +609,7 @@ class Game(private val canvas: dynamic) {
     }
 
     fun debugState(): String =
-        "{\"mode\":\"${kiosk.mode}\",\"modeTicks\":${kiosk.modeTicks},\"tick\":${world.tick},\"alt\":${world.maxAlt.toInt()},\"score\":${world.score},\"rounds\":${store.rounds},\"layer\":${world.layer},\"catches\":${world.catches},\"falls\":${world.falls},\"entries\":${store.entries.size},\"fps\":${fps.toInt()},\"p99\":${frameStats()[1].toInt()},\"pending\":$pendingChecks,\"rejected\":${store.rejected},\"course\":${courseIndexNow()},\"ghostAlt\":${ghost?.maxAlt?.toInt() ?: -1}}"
+        "{\"mode\":\"${kiosk.mode}\",\"modeTicks\":${kiosk.modeTicks},\"tick\":${world.tick},\"alt\":${world.maxAlt.toInt()},\"score\":${world.score},\"rounds\":${store.rounds},\"layer\":${world.layer},\"catches\":${world.catches},\"falls\":${world.falls},\"entries\":${store.entries.size},\"fps\":${fps.toInt()},\"p99\":${frameStats()[1].toInt()},\"pending\":$pendingChecks,\"cycles\":${store.cycles},\"cycleAvg\":${if (store.cycles > 0) store.cycleSecondsTotal / store.cycles else 0},\"cycleMax\":${store.cycleMax},\"rejected\":${store.rejected},\"course\":${courseIndexNow()},\"ghostAlt\":${ghost?.maxAlt?.toInt() ?: -1}}"
 
     // operator-facing helpers
     fun fpsNow(): Double = fps

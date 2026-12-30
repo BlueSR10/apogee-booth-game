@@ -1,0 +1,9 @@
+{
+  "s1-hook": "A booth game has three jobs. It has to explain itself, reset itself, and keep scores people can check. APOGEE is built for all three.",
+  "s2-concept": "Hold the button to reel in a passing satellite. Release to fling yourself higher. Every satellite is on its own orbit, so there are two timings to master: when to grab, and when to let go. Fixed hooks only ask the second question.",
+  "s3-round": "A round lasts seventy-five seconds. The ring marks the next satellite, so nobody needs a tutorial. Catch it well and you gain height. Chain perfect catches and the multiplier grows. Miss, and the safety net throws you back up. The purple ghost is the house pro, a recorded run on the same course. Five layers of sky lead up to the limit.",
+  "s4-result": "The result card shows your rank, the gap to the house pro, and a QR code. Scan it and your phone replays the run and checks the score by simulating it again. There is no account, no server, and nothing is uploaded.",
+  "s5-booth": "Around the game sits a booth kit. Everyone's altitude fills a shared ascent bar, and halfway to the goal the aurora unlocks for the next players. Staff get a hidden operator panel with an optional PIN, a second-screen scoreboard, and a hard reset that finishes in milliseconds.",
+  "s6-proof": "One Kotlin simulation runs on the JVM and in the browser. Twelve recorded runs replay with identical scores and state digests on the JVM, Node and Chromium. Browser tests cover the checked leaderboard, and a five hundred round soak ends with zero errors. It is built with Kotlin Multiplatform, and formatted with the IntelliJ IDEA command line tools.",
+  "s7-close": "APOGEE. A booth game that explains itself, resets itself, and lets anyone check a score. Play it now, or read the source. Both links are below."
+}

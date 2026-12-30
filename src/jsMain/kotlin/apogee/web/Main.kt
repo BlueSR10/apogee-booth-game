@@ -20,6 +20,7 @@ fun main() {
             dbg.verify = { c: dynamic -> game.verify(c as String) }
             dbg.setAscent = { m: Double -> game.setAscent(m) }
             dbg.board = { JSON.stringify(game.boardMessage()) }
+            dbg.takeEvents = { game.takeEvents() }
             dbg.held = { game.input.held }
             dbg.prefill = { n: Int -> game.prefill(n) }
             dbg.setCourse = { i: Int -> game.setCourse(i) }

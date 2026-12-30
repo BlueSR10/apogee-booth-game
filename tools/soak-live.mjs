@@ -30,7 +30,7 @@ while (Date.now() - t0 < minutes * 60_000) {
     lastSample = Date.now();
     const heap = await b.eval('(()=>{ if (window.gc) window.gc(); return performance.memory.usedJSHeapSize })()');
     const sorted = frames.slice().sort((a, c) => a - c);
-    const sample = { minute: Math.round((Date.now() - t0) / 60000), rounds: st.rounds, fpsMedian: sorted.length ? sorted[Math.floor(sorted.length / 2)] : null, fpsMin: sorted.length ? sorted[0] : null, heap, entries: st.entries, mode: st.mode, errors: errors.length };
+    const sample = { minute: Math.round((Date.now() - t0) / 60000), rounds: st.rounds, fpsMedian: sorted.length ? sorted[Math.floor(sorted.length / 2)] : null, fpsMin: sorted.length ? sorted[0] : null, heap, entries: st.entries, p99: st.p99, cycles: st.cycles, cycleAvg: st.cycleAvg, cycleMax: st.cycleMax, pending: st.pending, rejected: st.rejected, mode: st.mode, errors: errors.length };
     appendFileSync(out, JSON.stringify(sample) + '\n');
     console.log(JSON.stringify(sample));
     frames = [];
