@@ -11,7 +11,7 @@ class Audio {
     private var master: dynamic = null
     private var noiseBuf: dynamic = null
     private var padGain: dynamic = null
-    private var padOsc: Array<dynamic> = emptyArray()
+    private var padOsc: dynamic = js("[]")
     private var padFilter: dynamic = null
     private var reelOsc: dynamic = null
     private var reelGain: dynamic = null
@@ -54,14 +54,15 @@ class Audio {
         padFilter.connect(padGain)
         padGain.connect(master)
         val freqs = doubleArrayOf(110.0, 164.81, 220.0, 277.18)
-        padOsc = Array(freqs.size) { i ->
+        padOsc = js("[]")
+        for (i in freqs.indices) {
             val o = ac.createOscillator()
             o.type = if (i % 2 == 0) "sawtooth" else "triangle"
             o.frequency.value = freqs[i]
             o.detune.value = (i - 1.5) * 6.0
             o.connect(padFilter)
             o.start()
-            o
+            padOsc.push(o)
         }
     }
 
@@ -96,7 +97,7 @@ class Audio {
         val now = ac.currentTime
         val root = 110.0 * 2.0.pow(layer * 2.0 / 12.0)
         val ratios = doubleArrayOf(1.0, 1.5, 2.0, 2.5198)
-        for (i in padOsc.indices) padOsc[i].frequency.setTargetAtTime(root * ratios[i], now, 1.5)
+        for (i in ratios.indices) padOsc[i].frequency.setTargetAtTime(root * ratios[i], now, 1.5)
         padFilter.frequency.setTargetAtTime(500.0 + 2500.0 * altitude01, now, 1.0)
     }
 

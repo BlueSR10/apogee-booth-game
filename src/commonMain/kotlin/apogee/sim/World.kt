@@ -58,6 +58,8 @@ class World private constructor(val seed: Int, val durationTicks: Int, val ancho
         private set
     var perfects = 0
         private set
+    var maxCombo = 0
+        private set
     var falls = 0
         private set
     var layer = 0
@@ -214,6 +216,7 @@ class World private constructor(val seed: Int, val durationTicks: Int, val ancho
             awaitingCatch = false
             if (py >= releaseAlt + K.CATCH_MIN_GAIN) {
                 if (combo < K.COMBO_MAX) combo++
+                if (combo > maxCombo) maxCombo = combo
                 style += K.STYLE_PER_COMBO * combo
                 perfects++
                 events = events or Ev.PERFECT
@@ -330,7 +333,7 @@ class World private constructor(val seed: Int, val durationTicks: Int, val ancho
     fun copy(): World = World(seed, durationTicks, Array(anchors.size) { anchors[it].copy() }).also { w ->
         w.tick = tick; w.px = px; w.py = py; w.vx = vx; w.vy = vy; w.prevX = prevX; w.prevY = prevY
         w.attached = attached; w.rope = rope; w.pressed = pressed; w.buffer = buffer; w.stun = stun
-        w.maxAlt = maxAlt; w.combo = combo; w.style = style; w.catches = catches; w.perfects = perfects
+        w.maxAlt = maxAlt; w.combo = combo; w.maxCombo = maxCombo; w.style = style; w.catches = catches; w.perfects = perfects
         w.falls = falls; w.layer = layer; w.finished = finished; w.reachedLimit = reachedLimit
         w.events = events; w.digest = digest; w.awaitingCatch = awaitingCatch
         w.releaseTick = releaseTick; w.releaseAlt = releaseAlt

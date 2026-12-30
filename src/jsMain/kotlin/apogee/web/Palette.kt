@@ -38,7 +38,7 @@ object Sky {
     fun starAlpha(altitude: Double): Double = smooth((altitude - 900.0) / 2600.0)
 
     /** Cloud visibility: dense low down, gone in the upper layers. */
-    fun cloudAlpha(altitude: Double): Double = 1.0 - smooth((altitude - 1500.0) / 1700.0)
+    fun cloudAlpha(altitude: Double): Double = 1.0 - smooth((altitude - 900.0) / 1800.0)
 
     @Suppress("unused")
     val limit = K.LIMIT_ALTITUDE

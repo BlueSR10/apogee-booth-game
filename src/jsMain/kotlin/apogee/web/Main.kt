@@ -1,0 +1,34 @@
+package apogee.web
+
+fun main() {
+    val params = js("new URLSearchParams(window.location.search)")
+    val canvas = js("document.getElementById('c')")
+    val code = params.get("r") as String?
+    val screen = params.get("screen") as String?
+    when {
+        code != null -> Viewer(canvas, code).start()
+        screen == "board" -> Spectator(canvas).start()
+        else -> {
+            val game = Game(canvas)
+            Operator(game).install()
+            game.start()
+            val dbg = js("({})")
+            dbg.force = { v: dynamic -> game.forceInput(if (v == null) null else (v == true)) }
+            dbg.autoplay = { c: dynamic -> game.autoplay(c as String?) }
+            dbg.houseCodes = { val a = js("[]"); for (h in apogee.booth.HouseRuns.ALL) a.push(h.code); a }
+            dbg.state = { game.debugState() }
+            dbg.fast = { n: Int -> game.fastForward(n) }
+            dbg.capture = { n: Int, now: Double -> game.captureStep(n, now) }
+            js("window").__apogee = dbg
+            registerServiceWorker()
+        }
+    }
+}
+
+private fun registerServiceWorker() {
+    val nav = js("navigator")
+    val proto = js("window.location.protocol") as String
+    if (nav.serviceWorker != undefined && (proto == "https:" || proto == "http:")) {
+        nav.serviceWorker.register("sw.js").catch({ _: dynamic -> })
+    }
+}

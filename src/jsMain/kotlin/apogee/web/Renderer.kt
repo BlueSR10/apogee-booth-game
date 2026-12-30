@@ -32,7 +32,7 @@ private class Particle(var x: Double, var y: Double, var vx: Double, var vy: Dou
 
 /** Draws the world with Canvas2D. All randomness here is visual only; the simulation never sees it. */
 class Renderer(private val canvas: dynamic) {
-    private val ctx: Ctx = canvas.getContext("2d").unsafeCast<Ctx>()
+    val ctx: Ctx = canvas.getContext("2d").unsafeCast<Ctx>()
     var w = 1920.0
         private set
     var h = 1080.0
@@ -50,17 +50,88 @@ class Renderer(private val canvas: dynamic) {
     private var flash = 0.0
     private var layerBanner = 0.0
     private var layerBannerText = ""
+    private val glowCache = HashMap<String, dynamic>()
+    private val cloudSprites = ArrayList<dynamic>()
+
+    /** Internal resolution factor, lowered automatically when the device cannot keep 30 fps. */
+    var quality = 1.0
+        set(v) {
+            if (v != field) {
+                field = v
+                resize()
+            }
+        }
+
+    private fun newCanvas(cw: Int, ch: Int): dynamic {
+        val c = js("document.createElement('canvas')")
+        c.width = cw
+        c.height = ch
+        return c
+    }
+
+    private fun glowSprite(c: IntArray): dynamic {
+        val key = "${c[0]},${c[1]},${c[2]}"
+        val hit = glowCache[key]
+        if (hit != null) return hit
+        val cv = newCanvas(128, 128)
+        val g = cv.getContext("2d").unsafeCast<Ctx>()
+        val grad = g.createRadialGradient(64.0, 64.0, 0.0, 64.0, 64.0, 64.0)
+        grad.addColorStop(0.0, rgba(c, 1.0))
+        grad.addColorStop(0.35, rgba(c, 0.35))
+        grad.addColorStop(1.0, rgba(c, 0.0))
+        g.fillStyle = grad
+        g.fillRect(0.0, 0.0, 128.0, 128.0)
+        glowCache[key] = cv
+        return cv
+    }
+
+    private fun glow(x: Double, y: Double, r: Double, c: IntArray, alpha: Double) {
+        ctx.globalAlpha = clamp(alpha, 0.0, 1.0)
+        ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2)
+        ctx.globalAlpha = 1.0
+    }
+
+    private fun buildCloudSprites() {
+        if (cloudSprites.isNotEmpty()) return
+        for (v in 0 until 5) {
+            val cv = newCanvas(512, 256)
+            val g = cv.getContext("2d").unsafeCast<Ctx>()
+            val n = 7 + v % 3
+            for (j in 0 until n) {
+                val t = j.toDouble() / (n - 1)
+                val cx = 90.0 + t * 330.0 + (hash01(v, j) - 0.5) * 40.0
+                val bump = 1.0 - kotlin.math.abs(t - 0.5) * 1.5
+                val cy = 150.0 - bump * 34.0 * hash01(v, j + 20) - 14.0 * hash01(v, j + 50)
+                val r = 38.0 + 52.0 * bump * (0.6 + 0.6 * hash01(v, j + 70))
+                val grad = g.createRadialGradient(cx, cy, r * 0.1, cx, cy, r)
+                grad.addColorStop(0.0, "rgba(255,255,255,0.95)")
+                grad.addColorStop(0.55, "rgba(246,250,255,0.55)")
+                grad.addColorStop(1.0, "rgba(235,245,255,0.0)")
+                g.fillStyle = grad
+                g.fillRect(cx - r, cy - r, r * 2, r * 2)
+            }
+            g.globalCompositeOperation = "source-atop"
+            val shade = g.createLinearGradient(0.0, 90.0, 0.0, 210.0)
+            shade.addColorStop(0.0, "rgba(255,255,255,0.0)")
+            shade.addColorStop(1.0, "rgba(120,150,205,0.35)")
+            g.fillStyle = shade
+            g.fillRect(0.0, 0.0, 512.0, 256.0)
+            cloudSprites.add(cv)
+        }
+    }
 
     fun resize() {
         val dpr = clamp((js("window.devicePixelRatio || 1") as Number).toDouble(), 1.0, 2.0)
         val cw = (js("window.innerWidth") as Number).toDouble()
         val ch = (js("window.innerHeight") as Number).toDouble()
-        canvas.width = (cw * dpr).toInt()
-        canvas.height = (ch * dpr).toInt()
+        val f = dpr * quality
+        canvas.width = (cw * f).toInt()
+        canvas.height = (ch * f).toInt()
         canvas.style.width = "${cw}px"
         canvas.style.height = "${ch}px"
-        w = cw * dpr
-        h = ch * dpr
+        w = cw * f
+        h = ch * f
+        buildCloudSprites()
         // 800 m of world width must fit, and about 520 m of height should be visible.
         scale = min(w / 800.0, h / 520.0)
     }
@@ -222,36 +293,28 @@ class Renderer(private val canvas: dynamic) {
         val ca = Sky.cloudAlpha(camY)
         if (ca <= 0.01) return
         val par = doubleArrayOf(0.25, 0.5, 1.25)[depth]
-        val spacing = doubleArrayOf(260.0, 200.0, 420.0)[depth]
-        val size = doubleArrayOf(90.0, 130.0, 170.0)[depth]
-        val alphaBase = doubleArrayOf(0.35, 0.5, 0.18)[depth]
+        val spacing = doubleArrayOf(300.0, 240.0, 520.0)[depth]
+        val size = doubleArrayOf(240.0, 330.0, 440.0)[depth]
+        val alphaBase = doubleArrayOf(0.55, 0.7, 0.28)[depth]
         val camp = camY * par
         val first = floor((camp - 330.0) / spacing).toInt()
         val last = floor((camp + 520.0) / spacing).toInt()
+        ctx.globalAlpha = clamp(ca * alphaBase, 0.0, 1.0)
         for (band in first..last) {
-            val n = 3
-            for (k in 0 until n) {
+            for (k in 0 until 2) {
                 val hx = hash01(band * 7 + depth, k + 17)
                 val hy = hash01(band * 13 + depth, k + 29)
-                val wx = (hx - 0.5) * 1500.0 + sin(s.now * 0.02 * (depth + 1) + band) * 25.0
+                val wx = (hx - 0.5) * 1400.0 + sin(s.now * 0.02 * (depth + 1) + band) * 25.0
                 val wy = band * spacing + hy * spacing
                 val x = w / 2.0 + (wx - camX * par) * scale
                 val y = h * 0.70 - (wy - camp) * scale
-                val r = size * (0.7 + 0.6 * hash01(band, k + 41)) * scale
-                cloud(x, y, r, ca * alphaBase)
+                val cw = size * (0.8 + 0.5 * hash01(band, k + 41)) * scale
+                val ch = cw * 0.5
+                if (x < -cw || x > w + cw || y < -ch || y > h + ch) continue
+                ctx.drawImage(cloudSprites[(band * 3 + k + depth).mod(cloudSprites.size)], x - cw / 2, y - ch / 2, cw, ch)
             }
         }
-    }
-
-    private fun cloud(x: Double, y: Double, r: Double, a: Double) {
-        if (x < -r * 2 || x > w + r * 2 || y < -r || y > h + r) return
-        ctx.fillStyle = rgba(intArrayOf(255, 255, 255), a)
-        for (j in 0 until 5) {
-            val ox = (j - 2) * r * 0.55
-            val oy = (if (j % 2 == 0) 0.0 else -r * 0.18)
-            ctx.circle(x + ox, y + oy, r * (0.55 + 0.12 * (2 - abs(j - 2))))
-            ctx.fill()
-        }
+        ctx.globalAlpha = 1.0
     }
 
     private fun drawLayerLines(s: Scene) {
@@ -325,9 +388,16 @@ class Renderer(private val canvas: dynamic) {
             }
             val isAttached = wd.attached == a.id
             val isTarget = target == a.id
+            if (isTarget) {
+                ctx.strokeStyle = rgba(s.palette.accent2, 0.55)
+                ctx.lineWidth = 2.5 * unit
+                ctx.setLineDash(arrayOf(10.0 * unit, 9.0 * unit))
+                ctx.beginPath(); ctx.moveTo(sx(wd.drawX(s.alpha)), sy(wd.drawY(s.alpha))); ctx.lineTo(x, y); ctx.stroke()
+                ctx.setLineDash(emptyArray())
+            }
             val col = if (isAttached) s.palette.accent else if (isTarget) s.palette.accent2 else s.palette.text
-            val r = (if (isAttached || isTarget) 7.5 else 6.0) * scale * 0.9
-            ctx.glow(x, y, r * 4.0, col, if (isAttached || isTarget) 0.55 else 0.28)
+            val r = (if (isAttached || isTarget) 11.0 else 9.0) * scale
+            glow(x, y, r * 3.2, col, if (isAttached || isTarget) 0.75 else 0.4)
             drawSatellite(x, y, r, col, a, s)
             if (isTarget) {
                 val p = 0.5 + 0.5 * sin(s.now * 8.0)
@@ -405,13 +475,13 @@ class Renderer(private val canvas: dynamic) {
     private fun drawPlayer(wd: World, s: Scene, px: Double, py: Double) {
         val x = sx(px)
         val y = sy(py)
-        val r = 6.5 * scale
+        val r = 8.5 * scale
         val speed = sqrt(wd.vx * wd.vx + wd.vy * wd.vy)
         val ang = atan2(-wd.vy, wd.vx)
         val stunned = wd.stun > 0
         val blink = stunned && (floor(s.now * 12.0).toInt() % 2 == 0)
         val col = if (stunned) s.palette.danger else s.palette.text
-        ctx.glow(x, y, r * 5.0, if (stunned) s.palette.danger else s.palette.accent, 0.7)
+        glow(x, y, r * 4.0, if (stunned) s.palette.danger else s.palette.accent, 0.9)
         if (blink) return
         ctx.save()
         ctx.translate(x, y)
@@ -431,8 +501,8 @@ class Renderer(private val canvas: dynamic) {
     private fun drawGhost(g: World, s: Scene) {
         val x = sx(g.drawX(s.alpha))
         val y = sy(g.drawY(s.alpha))
-        val r = 6.5 * scale
-        ctx.glow(x, y, r * 4.0, s.palette.ghost, 0.45)
+        val r = 8.5 * scale
+        glow(x, y, r * 3.2, s.palette.ghost, 0.6)
         ctx.strokeStyle = rgba(s.palette.ghost, 0.9)
         ctx.lineWidth = 2.5 * unit
         ctx.circle(x, y, r * 0.9)
