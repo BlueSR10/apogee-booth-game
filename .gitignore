@@ -1,3 +1,14 @@
 .DS_Store
 .venv/
 __pycache__/
+build/
+.gradle/
+.kotlin/
+**/node_modules/
+*.class
+local.properties
+.idea/workspace.xml
+.idea/shelf/
+.idea/caches/
+.idea/usage.statistics.xml
+.idea/AugmentWebviewStateStore.xml
