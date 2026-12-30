@@ -88,7 +88,20 @@ class Game(private val canvas: dynamic) {
 
     val palette: Palette get() = if (settings.safePalette) Palette.SAFE else Palette.DEFAULT
 
+    /** The booth's shared climb resets every day; reaching half of the goal unlocks the aurora. */
+    fun rollDay() {
+        val today = dayNumber()
+        if (store.ascentDay != today) {
+            store.ascentDay = today
+            store.ascent = 0
+            Persist.saveStore(store)
+        }
+    }
+
+    fun auroraOn(): Boolean { rollDay(); return store.ascent * 2L >= settings.goal }
+
     fun start() {
+        rollDay()
         renderer.resize()
         js("window").addEventListener("resize", { _: dynamic -> renderer.resize() })
         js("document").addEventListener("visibilitychange", { _: dynamic -> if (js("document.visibilityState") == "visible") requestWakeLock() })
@@ -139,8 +152,7 @@ class Game(private val canvas: dynamic) {
     }
 
     private fun tickOnce() {
-        val ar = autoRun
-        val held = if (ar != null && kiosk.mode == Mode.PLAY) ar.pressedAt(world.tick, autoCursor) else (forced ?: input.held)
+        val held = forced ?: input.held
         if (held != lastHeld) {
             if (held) kiosk.press() else kiosk.release()
             lastHeld = held
@@ -155,7 +167,15 @@ class Game(private val canvas: dynamic) {
                 if (t == 1 || t == 50 || t == 100) audio.count(1)
                 if (t == 149) audio.count(0)
             }
-            Mode.PLAY -> stepPlay(held)
+            Mode.PLAY -> {
+                val ar = autoRun
+                val h = if (ar != null) ar.pressedAt(world.tick, autoCursor) else held
+                if (ar != null && h != lastHeld) {
+                    if (h) kiosk.press() else kiosk.release()
+                    lastHeld = h
+                }
+                stepPlay(h)
+            }
             Mode.RESULT -> Unit
         }
         if (before != kiosk.mode && kiosk.mode == Mode.PLAY) roundStartedAtMs = nowMs()
@@ -180,8 +200,9 @@ class Game(private val canvas: dynamic) {
     private fun prepareRound() {
         courseIdx = courseIndexNow()
         val house = HouseRuns.ALL[courseIdx]
-        world = World(house.seed)
-        recorder = Recorder(house.seed)
+        val variant = if (auroraOn()) K.VARIANT_AURORA else 0
+        world = World(house.seed, K.ROUND_TICKS, variant)
+        recorder = Recorder(house.seed, K.ROUND_TICKS, variant)
         val code = store.houseOverrides[courseIdx] ?: house.code
         val decoded = Codec.decode(code)
         ghostRun = decoded?.run
@@ -294,21 +315,22 @@ class Game(private val canvas: dynamic) {
         val reduce = settings.reduceMotion
         when (kiosk.mode) {
             Mode.ATTRACT -> {
-                val s = Scene(demoWorld, null, alpha, Mode.ATTRACT, now, palette, reduce, false)
+                val s = Scene(demoWorld, null, alpha, Mode.ATTRACT, now, palette, reduce, false, auroraOn())
                 renderer.onEvents(demoWorld, palette, true)
                 renderer.frame(s)
-                ui.attract(now, todayTop(5), "TOP PILOTS  ·  COURSE ${courseIndexNow() + 1}", store.ascent, settings.goal, (now / 5.0).toInt(), demoScore)
+                ui.attract(now, todayTop(5), "TOP PILOTS  ·  COURSE ${courseIndexNow() + 1}", store.ascent, settings.goal, (now / 5.0).toInt(), demoScore, auroraOn())
             }
             Mode.READY -> {
-                renderer.frame(Scene(world, ghost, alpha, Mode.READY, now, palette, reduce, true))
+                renderer.frame(Scene(world, ghost, alpha, Mode.READY, now, palette, reduce, true, world.aurora))
                 ui.countdown(kiosk.countdownProgress(), now)
             }
             Mode.PLAY -> {
-                renderer.frame(Scene(world, ghost, alpha, Mode.PLAY, now, palette, reduce, true))
+                renderer.frame(Scene(world, ghost, alpha, Mode.PLAY, now, palette, reduce, true, world.aurora))
                 ui.hud(world, ghost, now, store.ascent, settings.goal, hintRounds <= 3 && world.tick < 60 * 14)
             }
             Mode.RESULT -> {
-                renderer.frame(Scene(world, ghost, 1.0, Mode.RESULT, now, palette, reduce, false))
+                renderer.clearBanner()
+                renderer.frame(Scene(world, ghost, 1.0, Mode.RESULT, now, palette, reduce, false, world.aurora))
                 card?.let { drawResult(it, now) }
             }
         }
@@ -329,7 +351,7 @@ class Game(private val canvas: dynamic) {
         ui.text(c.callsign.uppercase(), x, 540.0 * u, 44.0, rgba(p.accent, 1.0), 700)
         ui.body("Rank #${c.rank} of ${c.total} on today's course  ·  you beat ${c.percentile}% of pilots", x, 590.0 * u, 34.0, rgba(p.text, 0.95))
         val diff = c.score - c.houseScore
-        ui.body(if (diff >= 0) "You beat the house pro by ${ui.fmtScore(diff)} points" else "House pro: ${ui.fmtScore(c.houseScore)}  ·  ${ui.fmtScore(-diff)} points to catch",
+        ui.body(if (diff > 0) "You beat the house pro by ${ui.fmtScore(diff)} points" else if (diff == 0) "You matched the house pro" else "House pro: ${ui.fmtScore(c.houseScore)}  ·  ${ui.fmtScore(-diff)} points to catch",
             x, 640.0 * u, 34.0, rgba(if (diff >= 0) p.accent2 else p.ghost, 1.0), weight = 700)
         ui.body("Catches ${c.catches}  ·  Perfect chains ${c.perfects}  ·  Best x${c.bestCombo}  ·  Net rescues ${c.falls}", x, 700.0 * u, 30.0, rgba(p.text, 0.8))
         if (c.verified) ui.body("Run verified by replay", x, 750.0 * u, 28.0, rgba(p.accent, 0.95), weight = 700)
@@ -386,8 +408,10 @@ class Game(private val canvas: dynamic) {
     fun autoplay(code: String?) { autoRun = code?.let { Codec.decode(it)?.run }; autoCursor[0] = 0 }
     fun fastForward(n: Int) { repeat(n) { tickOnce() } }
     fun captureStep(ticks: Int, now: Double) { fastForward(ticks); render(now, 0.0) }
+    fun verify(code: String): String { val d = Codec.decode(code) ?: return "decode-failed"; val o = Replay.simulate(d.run) ?: return "sim-failed"; return "${o.score}/${d.claimedScore} ${o.digest}/${d.claimedDigest}" }
+    fun setAscent(m: Double) { store.ascent = m.toLong(); store.ascentDay = dayNumber() }
     fun captureResize(q: Double) { renderer.quality = q }
-    fun debugState(): String = "{\"mode\":\"${kiosk.mode}\",\"modeTicks\":${kiosk.modeTicks},\"tick\":${world.tick},\"alt\":${world.maxAlt.toInt()},\"score\":${world.score},\"rounds\":${store.rounds},\"layer\":${world.layer},\"catches\":${world.catches},\"falls\":${world.falls},\"entries\":${store.entries.size},\"fps\":${fps.toInt()}}"
+    fun debugState(): String = "{\"mode\":\"${kiosk.mode}\",\"modeTicks\":${kiosk.modeTicks},\"tick\":${world.tick},\"alt\":${world.maxAlt.toInt()},\"score\":${world.score},\"rounds\":${store.rounds},\"layer\":${world.layer},\"catches\":${world.catches},\"falls\":${world.falls},\"entries\":${store.entries.size},\"fps\":${fps.toInt()},\"course\":${courseIndexNow()},\"ghostAlt\":${ghost?.maxAlt?.toInt() ?: -1}}"
 
     // operator-facing helpers
     fun fpsNow(): Double = fps

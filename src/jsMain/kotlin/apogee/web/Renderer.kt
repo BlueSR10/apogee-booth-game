@@ -26,6 +26,7 @@ class Scene(
     val palette: Palette,
     val reduceMotion: Boolean,
     val showTarget: Boolean,
+    val aurora: Boolean = false,
 )
 
 private class Particle(var x: Double, var y: Double, var vx: Double, var vy: Double, var life: Double, val max: Double, val size: Double, val color: IntArray, val ring: Boolean)
@@ -150,6 +151,8 @@ class Renderer(private val canvas: dynamic) {
     private fun sx(wx: Double) = w / 2.0 + (wx - camX) * scale
     private fun sy(wy: Double) = h * 0.70 - (wy - camY) * scale
 
+    fun clearBanner() { layerBanner = 0.0 }
+
     fun addShake(v: Double) {
         shake = max(shake, v)
     }
@@ -224,6 +227,7 @@ class Renderer(private val canvas: dynamic) {
         ctx.translate(ox, oy)
         drawSky(camY, s)
         drawStars(s)
+        if (s.aurora) drawAurora(s)
         drawClouds(s, 0)
         drawClouds(s, 1)
         drawLayerLines(s)
@@ -266,6 +270,27 @@ class Renderer(private val canvas: dynamic) {
             aur.addColorStop(1.0, rgba(s.palette.accent, 0.0))
             ctx.fillStyle = aur
             ctx.fillRect(0.0, 0.0, w, h)
+        }
+    }
+
+    private fun drawAurora(s: Scene) {
+        val ribbonColors = arrayOf(intArrayOf(80, 255, 170), intArrayOf(60, 220, 255), intArrayOf(170, 120, 255))
+        ctx.lineCap = "round"
+        for (r in 0 until 3) {
+            val base = h * (0.22 + 0.16 * r)
+            val c = ribbonColors[r]
+            for (pass in 0 until 2) {
+                ctx.strokeStyle = rgba(c, if (pass == 0) 0.10 else 0.16)
+                ctx.lineWidth = (if (pass == 0) 90.0 else 34.0) * unit
+                ctx.beginPath()
+                var x = -40.0
+                while (x <= w + 40.0) {
+                    val y = base + sin(x * 0.0035 + s.now * 0.45 + r * 2.1) * 46.0 * unit + sin(x * 0.011 + s.now * 0.9 + r) * 12.0 * unit
+                    if (x < 0.0) ctx.moveTo(x, y) else ctx.lineTo(x, y)
+                    x += 48.0 * unit
+                }
+                ctx.stroke()
+            }
         }
     }
 

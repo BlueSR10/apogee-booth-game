@@ -18,7 +18,7 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
     fun layout(width: Double, height: Double) {
         w = width
         h = height
-        unit = height / 1080.0
+        unit = min(height / 1080.0, width / 900.0)
     }
 
     fun text(s: String, x: Double, y: Double, size: Double, color: String, weight: Int = 600, align: String = "left", mono: Boolean = false, baseline: String = "alphabetic") {
@@ -100,6 +100,7 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         val lo = Layers.FLOORS[layer]
         val hi = if (layer + 1 < Layers.FLOORS.size) Layers.FLOORS[layer + 1] else K.LIMIT_ALTITUDE
         text(Layers.NAMES[layer].uppercase(), w / 2, 62.0 * unit, 34.0, txt(palette.text), 700, "center")
+        if (world.aurora) text("AURORA  -  PERFECT CHAINS x2", w / 2, 160.0 * unit, 26.0, "rgba(120,255,190,1)", 700, "center")
         bar(w / 2 - 260.0 * unit, 80.0 * unit, 520.0 * unit, 12.0 * unit, (world.maxAlt - lo) / (hi - lo), palette.accent)
         text("${lo.toInt()} m", w / 2 - 260.0 * unit, 124.0 * unit, 22.0, txt(palette.text, 0.7), 600, "left", true)
         text("${hi.toInt()} m", w / 2 + 260.0 * unit, 124.0 * unit, 22.0, txt(palette.text, 0.7), 600, "right", true)
@@ -121,7 +122,7 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
             }
         }
         // booth ascent
-        ascentBar(w - m - 420.0 * unit, h - 70.0 * unit, 420.0 * unit, ascent + world.maxAlt.toLong(), goal)
+        ascentBar(w - m - 560.0 * unit, h - 70.0 * unit, 560.0 * unit, ascent + world.maxAlt.toLong(), goal)
         if (hint) {
             val a = 0.65 + 0.35 * sin(now * 3.0)
             text("HOLD to reel in   |   RELEASE to fling", w / 2, h - 160.0 * unit, 40.0, txt(palette.text, a), 700, "center")
@@ -145,8 +146,8 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
     }
 
     fun ascentBar(x: Double, y: Double, bw: Double, total: Long, goal: Long) {
-        text("BOOTH ASCENT", x, y - 12.0 * unit, 24.0, txt(palette.text, 0.8), 600)
-        text("${fmt(min(total, goal).toInt())} / ${fmt(goal.toInt())} m", x + bw, y - 12.0 * unit, 24.0, txt(palette.text, 0.8), 600, "right", true)
+        text("BOOTH ASCENT", x, y - 12.0 * unit, 22.0, txt(palette.text, 0.85), 600)
+        text("${fmt(min(total, goal).toInt())} / ${fmt(goal.toInt())} m", x + bw, y - 12.0 * unit, 22.0, txt(palette.text, 0.85), 600, "right", true)
         bar(x, y, bw, 14.0 * unit, total.toDouble() / goal.toDouble(), palette.accent2)
     }
 
@@ -159,7 +160,7 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         text("Chain perfect catches for a multiplier", w / 2, h * 0.68 + 60.0 * unit, 30.0, txt(palette.text, 0.85), 600, "center")
     }
 
-    fun attract(now: Double, top: List<Entry>, board: String, ascent: Long, goal: Long, tipIndex: Int, demoScore: Int) {
+    fun attract(now: Double, top: List<Entry>, board: String, ascent: Long, goal: Long, tipIndex: Int, demoScore: Int, aurora: Boolean) {
         // dim left side for the title
         val g = ctx.createLinearGradient(0.0, 0.0, w * 0.6, 0.0)
         g.addColorStop(0.0, "rgba(3,8,24,0.72)")
@@ -200,7 +201,11 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
                 text("${fmt(e.alt)} m", px + 580.0 * unit, y + 30.0 * unit, 22.0, txt(palette.text, 0.6), 500, "right", true)
             }
         }
-        ascentBar(px, 740.0 * unit, 610.0 * unit, ascent, goal)
+        panel(px, 700.0 * unit, 610.0 * unit, 150.0 * unit, 0.6)
+        ascentBar(px + 28.0 * unit, 750.0 * unit, 554.0 * unit, ascent, goal)
+        ctx.fillStyle = "rgba(120,255,190,1)"
+        ctx.fillRect(px + 28.0 * unit + 277.0 * unit - 2.0 * unit, 732.0 * unit, 4.0 * unit, 34.0 * unit)
+        text(if (aurora) "AURORA ACTIVE: perfect chains x2" else "Half way unlocks the AURORA: chains x2", px + 28.0 * unit, 808.0 * unit, 26.0, if (aurora) "rgba(120,255,190,1)" else txt(palette.text, 0.9), 700)
         body("Demo: house pro run, score ${fmt(demoScore)}", x, h - 60.0 * unit, 26.0, txt(palette.text, 0.7))
     }
 

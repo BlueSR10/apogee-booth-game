@@ -33,6 +33,9 @@ object K {
 
     const val LIMIT_ALTITUDE = 7000.0
     const val DIGEST_EVERY = 30
+
+    /** Run variant bit: aurora (unlocked by the booth's shared climb) doubles style points. */
+    const val VARIANT_AURORA = 1
 }
 
 /** The five atmosphere layers a run climbs through. */

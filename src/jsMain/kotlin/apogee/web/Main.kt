@@ -16,6 +16,8 @@ fun main() {
             dbg.force = { v: dynamic -> game.forceInput(if (v == null) null else (v == true)) }
             dbg.autoplay = { c: dynamic -> game.autoplay(c as String?) }
             dbg.houseCodes = { val a = js("[]"); for (h in apogee.booth.HouseRuns.ALL) a.push(h.code); a }
+            dbg.verify = { c: dynamic -> game.verify(c as String) }
+            dbg.setAscent = { m: Double -> game.setAscent(m) }
             dbg.state = { game.debugState() }
             dbg.fast = { n: Int -> game.fastForward(n) }
             dbg.capture = { n: Int, now: Double -> game.captureStep(n, now) }

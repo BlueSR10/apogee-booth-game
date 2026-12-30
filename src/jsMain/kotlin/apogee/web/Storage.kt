@@ -21,6 +21,7 @@ class Settings(
 class StoreData(
     var entries: MutableList<Entry> = ArrayList(),
     var ascent: Long = 0L,
+    var ascentDay: Int = 0,
     var rounds: Int = 0,
     var aborted: Int = 0,
     var cycleSecondsTotal: Long = 0L,

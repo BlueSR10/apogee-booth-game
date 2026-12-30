@@ -14,7 +14,7 @@ object Codec {
 
     fun encode(run: Run, score: Int, digest: Int): String {
         val b = ByteList()
-        b.add(run.rules)
+        b.add(run.rules or (run.variant shl 4))
         b.addInt(run.seed)
         b.addVar(run.ticks)
         b.addVar(run.edges.size)
@@ -45,7 +45,9 @@ object Codec {
             }
         }
         return try {
-            val rules = byte()
+            val head = byte()
+            val rules = head and 15
+            val variant = head shr 4
             val seed = int()
             val ticks = varint()
             val n = varint()
@@ -59,7 +61,7 @@ object Codec {
             val score = varint()
             val digest = int()
             if (pos != bytes.size) return null
-            Decoded(Run(rules, seed, ticks, edges), score, digest)
+            Decoded(Run(rules, seed, ticks, edges, variant), score, digest)
         } catch (e: IllegalStateException) {
             null
         }

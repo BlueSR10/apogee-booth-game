@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { writeFileSync } from 'node:fs';
 
 const rounds = parseInt(process.argv[2] || '20', 10);
-const page = resolve(process.argv[3] || 'build/dist/js/productionExecutable/index.html');
+const page = resolve(process.argv[3] || process.env.APOGEE_PAGE || 'build/dist/js/productionExecutable/index.html');
 const b = await launch({ extra: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const errors = [];
 b.on((d) => { if (d.method === 'Runtime.exceptionThrown') errors.push(JSON.stringify(d.params.exceptionDetails).slice(0, 300)); });
@@ -18,7 +18,7 @@ const t0 = Date.now();
 const h0 = await heap();
 for (let i = 0; i < rounds; i++) {
   await b.eval('window.__apogee.autoplay(null); window.__apogee.force(true); window.__apogee.fast(2); window.__apogee.force(false); window.__apogee.fast(4)');
-  await b.eval(`window.__apogee.autoplay(${JSON.stringify(codes[i % codes.length])})`);
+  await b.eval(`window.__apogee.autoplay(${JSON.stringify(codes[JSON.parse(await b.eval('window.__apogee.state()')).course])})`);
   const st0 = JSON.parse(await b.eval('window.__apogee.state()'));
   if (st0.mode !== 'READY') throw new Error('expected READY, got ' + st0.mode);
   await b.eval('window.__apogee.fast(150 + 4520)');

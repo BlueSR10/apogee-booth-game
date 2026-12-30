@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const out = process.argv[2] || '/tmp/apogee-shots';
-const page = resolve(process.argv[3] || 'build/dist/js/productionExecutable/index.html');
+const page = resolve(process.argv[3] || process.env.APOGEE_PAGE || 'build/dist/js/productionExecutable/index.html');
 mkdirSync(out, { recursive: true });
 const b = await launch();
 const logs = [];

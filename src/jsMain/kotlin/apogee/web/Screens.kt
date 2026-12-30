@@ -114,9 +114,16 @@ class Viewer(private val canvas: dynamic, private val code: String) {
                 callsign = Callsign.of(out.digest, out.score)
                 claimed = out.score
                 run = d.run
-                world = World(d.run.seed, d.run.ticks)
+                world = World(d.run.seed, d.run.ticks, d.run.variant)
             }
         }
+        val doc = js("document")
+        val a = doc.createElement("a")
+        val href = js("window.location.href") as String
+        a.href = href.substringBefore('?')
+        a.textContent = "Play APOGEE yourself"
+        a.setAttribute("style", "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:#ffc857;color:#07122e;font:700 20px 'Chakra Petch',sans-serif;text-decoration:none;cursor:pointer")
+        doc.body.appendChild(a)
         js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
     }
 
@@ -134,14 +141,17 @@ class Viewer(private val canvas: dynamic, private val code: String) {
                 while (acc >= K.DT && n < 5) { w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false); acc -= K.DT; n++ }
             } else {
                 holdAfterEnd += dt
-                if (holdAfterEnd > 5.0) { world = World(rn.seed, rn.ticks); cursor[0] = 0; holdAfterEnd = 0.0; r.resetCamera() }
+                if (holdAfterEnd > 5.0) { world = World(rn.seed, rn.ticks, rn.variant); cursor[0] = 0; holdAfterEnd = 0.0; r.resetCamera() }
             }
-            r.frame(Scene(w, null, min(1.0, acc / K.DT), apogee.booth.Mode.PLAY, now, Palette.DEFAULT, false, false))
+            r.frame(Scene(w, null, min(1.0, acc / K.DT), apogee.booth.Mode.PLAY, now, Palette.DEFAULT, false, false, w.aurora))
             ui.text("${ui.fmtScore(w.maxAlt.toInt())} m", 30.0 * u, 100.0 * u, 74.0, "#ffffff", 700, "left", true)
             ui.text("${Layers.NAMES[w.layer].uppercase()}  ·  TIME ${ui.clock(w.ticksLeft)}", 30.0 * u, 150.0 * u, 30.0, "rgba(255,255,255,0.9)", 700)
-            val badge = if (verified) "VERIFIED REPLAY  ·  ${callsign.uppercase()}  ·  ${ui.fmtScore(claimed)} pts" else "COULD NOT VERIFY THIS LINK"
-            ui.text(badge, r.w / 2, r.h - 70.0 * u, 34.0, if (verified) "rgba(47,214,255,1)" else "rgba(255,93,122,1)", 700, "center")
-            ui.body("Re-simulated on this device. Nothing was uploaded.", r.w / 2, r.h - 28.0 * u, 24.0, "rgba(255,255,255,0.8)", "center")
+            val col = if (verified) "rgba(47,214,255,1)" else "rgba(255,93,122,1)"
+            if (verified) {
+                ui.text("VERIFIED REPLAY", r.w / 2, r.h - 190.0 * u, 40.0, col, 700, "center")
+                ui.text("${callsign.uppercase()}  ·  ${ui.fmtScore(claimed)} pts", r.w / 2, r.h - 140.0 * u, 36.0, "#ffffff", 700, "center")
+            } else ui.text("COULD NOT VERIFY THIS LINK", r.w / 2, r.h - 160.0 * u, 40.0, col, 700, "center")
+            ui.body("Re-simulated on this device. Nothing was uploaded.", r.w / 2, r.h - 98.0 * u, 26.0, "rgba(255,255,255,0.85)", "center")
         } else {
             r.ctx.fillStyle = "#07122e"
             r.ctx.fillRect(0.0, 0.0, r.w, r.h)

@@ -19,8 +19,11 @@ object Ev {
  * One round of the game. The whole state is plain doubles and ints and [step] uses only
  * + - * / sqrt floor and comparisons, so the same (seed, input edges) give the same result on every platform.
  */
-class World private constructor(val seed: Int, val durationTicks: Int, val anchors: Array<Anchor>) {
-    constructor(seed: Int, durationTicks: Int = K.ROUND_TICKS) : this(seed, durationTicks, Course.generate(seed))
+class World private constructor(val seed: Int, val durationTicks: Int, val variant: Int, val anchors: Array<Anchor>) {
+    constructor(seed: Int, durationTicks: Int = K.ROUND_TICKS, variant: Int = 0) : this(seed, durationTicks, variant, Course.generate(seed))
+
+    /** True when the booth's shared climb has unlocked the aurora: perfect chains are worth double. */
+    val aurora: Boolean get() = (variant and K.VARIANT_AURORA) != 0
 
     var tick = 0
         private set
@@ -217,7 +220,7 @@ class World private constructor(val seed: Int, val durationTicks: Int, val ancho
             if (py >= releaseAlt + K.CATCH_MIN_GAIN) {
                 if (combo < K.COMBO_MAX) combo++
                 if (combo > maxCombo) maxCombo = combo
-                style += K.STYLE_PER_COMBO * combo
+                style += K.STYLE_PER_COMBO * combo * (if (aurora) 2 else 1)
                 perfects++
                 events = events or Ev.PERFECT
             } else {
@@ -330,7 +333,7 @@ class World private constructor(val seed: Int, val durationTicks: Int, val ancho
     fun drawY(alpha: Double): Double = prevY + (py - prevY) * alpha
 
     /** Deep copy, used by bots to look ahead. */
-    fun copy(): World = World(seed, durationTicks, Array(anchors.size) { anchors[it].copy() }).also { w ->
+    fun copy(): World = World(seed, durationTicks, variant, Array(anchors.size) { anchors[it].copy() }).also { w ->
         w.tick = tick; w.px = px; w.py = py; w.vx = vx; w.vy = vy; w.prevX = prevX; w.prevY = prevY
         w.attached = attached; w.rope = rope; w.pressed = pressed; w.buffer = buffer; w.stun = stun
         w.maxAlt = maxAlt; w.combo = combo; w.maxCombo = maxCombo; w.style = style; w.catches = catches; w.perfects = perfects
