@@ -17,6 +17,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+            implementation("io.github.g0dkar:qrcode-kotlin:4.5.0")
         }
         jsMain.dependencies {
             implementation("org.jetbrains.kotlinx:kotlinx-browser:0.6.1")
@@ -25,4 +26,24 @@ kotlin {
             implementation(kotlin("test"))
         }
     }
+}
+
+val jvmCompilation = kotlin.jvm().compilations["main"]
+
+tasks.register<JavaExec>("botSweep") {
+    group = "verification"
+    description = "Plays rounds with bots of several skill levels and prints score statistics."
+    classpath(jvmCompilation.output.allOutputs, jvmCompilation.runtimeDependencyFiles)
+    mainClass.set("apogee.tools.SweepKt")
+    args = listOf((project.findProperty("rounds") ?: "3").toString())
+    dependsOn("jvmMainClasses")
+}
+
+tasks.register<JavaExec>("runMain") {
+    group = "application"
+    description = "Runs an arbitrary JVM main class: -Pmain=apogee.tools.DebugKt -Pargs=\"a b\"."
+    classpath(jvmCompilation.output.allOutputs, jvmCompilation.runtimeDependencyFiles)
+    mainClass.set((project.findProperty("main") ?: "apogee.tools.SweepKt").toString())
+    args = (project.findProperty("args") ?: "").toString().split(" ").filter { it.isNotEmpty() }
+    dependsOn("jvmMainClasses")
 }
