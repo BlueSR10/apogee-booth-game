@@ -1,0 +1,27 @@
+APOGEE
+Copyright 2026 The APOGEE authors
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It was made for the Cloud9 x JetBrains: Sky's The Limit Hackathon 2026. It is not endorsed or
+sponsored by Cloud9, JetBrains, Devpost, GRID or Riot Games. It contains no Riot Games names, art or
+assets and does not use the GRID data set. "Cloud9", "JetBrains" and "Riot Games" are trademarks of
+their owners and appear only to name the event and the tools used.
+
+Third-party components (full license texts are in THIRD_PARTY_LICENSES/):
+
+- Kotlin standard library, kotlinx.serialization, kotlinx-browser (and their transitive kotlinx
+  libraries): Apache License 2.0, Copyright JetBrains s.r.o. and Kotlin Programming Language
+  contributors. https://github.com/JetBrains/kotlin
+- qrcode-kotlin 4.5.0 (raw encoder only): MIT License, Copyright (c) 2021 Rafael Madureira Lins de
+  Araujo. https://github.com/g0dkar/qrcode-kotlin
+  "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+- Atkinson Hyperlegible Next: SIL Open Font License 1.1, Copyright 2020-2024 The Atkinson
+  Hyperlegible Next Project Authors. https://github.com/googlefonts/atkinson-hyperlegible-next
+- Chakra Petch: SIL Open Font License 1.1, Copyright 2018 The Chakra Petch Project Authors.
+  https://github.com/m4rc1e/Chakra-Petch
+- JetBrains Mono: SIL Open Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors.
+  https://github.com/JetBrains/JetBrainsMono
+- The webpack runtime that the Kotlin Gradle plugin adds to the bundled JavaScript: MIT License.
+
+All sounds are synthesized at run time with WebAudio. All graphics are drawn at run time with Canvas2D.

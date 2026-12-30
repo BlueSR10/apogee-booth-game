@@ -1,9 +1,100 @@
-# Cloud9 x JetBrains: Sky's The Limit Hackathon 2026
+# APOGEE
 
-- 상태: 하네스 라우팅 완료 (2026-12-31T01:01+09:00), 하네스 id `devpost-31571`
-- 공식 공고: https://cloud9.devpost.com/
-- 마감: 2027-01-13T04:00+09:00
-- 유형·레벨: software / 레벨 3
-- 공고 정리: [CONTEST.md](./CONTEST.md)
+**A one-button booth game. Hold to reel in a passing satellite, release to fling yourself higher.**
+Seventy-five seconds, five layers of sky, no tutorial, and a result QR code that replays and verifies your run on any phone with no server.
 
-## 진행 메모
+Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3 (Event Mini Game).
+
+| | |
+|---|---|
+| Play in the browser | `PLAY_URL` (static site, works offline once loaded) |
+| Demo video (under 3 minutes) | `VIDEO_URL` |
+| License | Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
+| Stack | Kotlin Multiplatform 2.4.21 (JS + JVM), Gradle 9.7.0, Canvas2D, WebAudio |
+
+## How it plays
+
+* **HOLD** the button (any key, mouse, touch or gamepad button): the tether latches onto the satellite the ring is pointing at and reels you in. Reeling in while you swing speeds you up.
+* **RELEASE**: you fly on with all that speed. Catch the next satellite on the way up.
+* Two timings decide everything: *when to grab* (every satellite is on its own orbit) and *when to let go*.
+* A catch that gains height chains into a **perfect chain** and a growing multiplier. Missing the next catch breaks it.
+* Fall below the safety net and it throws you back up, at the cost of a second and a half.
+* Five layers: Troposphere, Stratosphere, Mesosphere, Thermosphere, Exosphere. Reach 7,000 m ("the limit") and the round ends early with a time bonus.
+
+## Built for the booth, not just for one player
+
+| Booth need | What the build does |
+|---|---|
+| Zero explanation | One input. The next satellite is ringed and joined to you by a dotted line before you press. The attract loop shows a house run with the HOLD/RELEASE captions. |
+| Round under 3 minutes | 75 s round, 2.5 s countdown, result page that returns to attract after 12 s. One cycle is under 100 s. |
+| Clean reset between players | The kiosk state machine ([Kiosk.kt](src/commonMain/kotlin/apogee/booth/Kiosk.kt)) owns every timer. Walking away mid-round ends the round after 20 s; a result screen nobody touches returns to the attract loop after 12 s. Tested in [KioskTest.kt](src/commonTest/kotlin/apogee/booth/KioskTest.kt). |
+| Stable over long sessions | See "Measured" below. The page needs no network once loaded; a service worker precaches it. |
+| Cheat-proof leaderboard without a server | A score is never stored, only the input log. The board re-simulates every run on load and drops any that do not reproduce. |
+| Share a result | The result card shows a QR code. It opens `?r=<replay>`, which re-simulates the run on the phone, shows it as verified and offers a button to play. No account, nothing uploaded. |
+| Beat the pro | Every course ships a house pro run. Staff can record any visitor's round as the new house ghost from the operator panel. |
+| Crowd goal | Everyone's altitude adds to the **booth ascent** bar. At half of the daily goal the **aurora** unlocks for later players: perfect chains are worth double. The flag is part of the replay, so verification still works. |
+| Staff controls | Hidden operator panel (press and hold the top-left corner for 2 seconds, or Ctrl+Shift+O): volume, motion and color-blind palette, course of the day, goal, public URL for the QR, hard reset, clear board, export and import JSON, live statistics. |
+| Second screen | Open the same address with `?screen=board` on another display for a live scoreboard (BroadcastChannel, still no server). |
+| Accessibility | Color-blind safe palette, reduced motion, large text readable at 2 m, Atkinson Hyperlegible Next for text. |
+
+## Determinism: one Kotlin simulation, verified on three engines
+
+The whole game rules live in `src/commonMain/kotlin/apogee/sim`. The step function uses only `+ - * / sqrt floor` on doubles and integer arithmetic. Trigonometry is forbidden in the simulation because `sin`, `cos`, `atan2`, `exp`, `pow` and friends give different results on the JVM and in JavaScript (and even between Node and Chromium). Orbits advance by rotating with literal pre-computed cos/sin steps ([Tables.kt](src/commonMain/kotlin/apogee/sim/Tables.kt)).
+
+`ConformanceTest` replays twelve runs recorded on the JVM and asserts that the score and the rolling state digest match **exactly** on the JVM (`jvmTest`) and in Node (`jsNodeTest`); the same twelve codes were also verified inside Chromium (`window.__apogee.verify`). Details: [docs/DETERMINISM.md](docs/DETERMINISM.md).
+
+## Measured
+
+Figures below come from `tools/soak.mjs` and the bot sweep, on a Raspberry Pi class machine (4 cores, no GPU, software rendering). Raw output is in `docs/measurements/`.
+
+SOAK_TABLE
+
+## Run it
+
+```bash
+# needs a JDK 21+ (the IntelliJ IDEA 2026.3 runtime works: JAVA_HOME=<idea>/jbr)
+./gradlew jvmTest jsNodeTest            # simulation, replay codec, kiosk and cross-engine determinism tests
+./gradlew jsBrowserDistribution          # static site in build/dist/js/productionExecutable
+```
+
+Open `build/dist/js/productionExecutable/index.html` in a browser (it also works from `file://`), or host the folder on any static server. Kiosk mode example:
+
+```bash
+chromium --kiosk --noerrdialogs --autoplay-policy=no-user-gesture-required file:///path/to/index.html
+```
+
+Useful extras:
+
+```bash
+./gradlew botSweep -Prounds=5            # bots of four skill levels play seeded courses and print score statistics
+./gradlew runMain -Pmain=apogee.tools.GenHouseKt -Pargs="src/commonMain/kotlin/apogee/booth/HouseRuns.kt 28 12"
+node tools/soak.mjs 300                  # plays 300 full rounds in headless Chromium and reports heap growth
+node tools/screens.mjs /tmp/out          # deterministic screenshots of every screen
+```
+
+## Repository map
+
+```
+src/commonMain/kotlin/apogee/sim      deterministic simulation (rules, course generator, physics)
+src/commonMain/kotlin/apogee/replay   replay recording, text codec, re-simulation
+src/commonMain/kotlin/apogee/booth    kiosk state machine, board, callsigns, QR matrix, house runs
+src/jsMain/kotlin/apogee/web          browser app: renderer, audio, input, UI, operator panel, viewer
+src/jvmMain/kotlin/apogee/bots        look-ahead bot used to tune difficulty and to record house runs
+src/jvmMain/kotlin/apogee/tools       sweep and house-run generators
+tools/                                Chromium (DevTools protocol) screenshot, soak and capture scripts
+docs/                                 architecture, determinism, operator guide, measurements
+```
+
+## JetBrains tools used
+
+See [docs/jetbrains/README.md](docs/jetbrains/README.md) for what was run, with logs. In short: Kotlin (compiler and Multiplatform plugin), IntelliJ IDEA 2026.3.2 command-line tools (`format.sh` for style checks and `inspect.sh` for inspections), the IntelliJ IDEA runtime (JBR 25) as the build JDK, and the shared run configurations in `.run/`.
+
+## Originality, data and trademarks
+
+* All code, art and sound are original to this project and generated procedurally; the only third-party files are the fonts listed in [NOTICE](NOTICE).
+* The game uses no Riot Games names, art, maps, characters or mechanics, and does not use the GRID data set.
+* "Cloud9", "JetBrains" and "Riot Games" are trademarks of their owners and are used here only to name the hackathon and tools. No logos are bundled. QR is a registered trademark of DENSO WAVE INCORPORATED.
+
+## Project log
+
+* 2026-12-31: project started. Rules re-read (v2). Toolchain verified on the build machine (Gradle 9.7.0, Kotlin 2.4.21). Simulation, replay codec, kiosk state machine, renderer, audio, bots and tools written; cross-engine determinism tests green.
