@@ -67,6 +67,7 @@ class Game(private val canvas: dynamic) {
     private var demoScore = HouseRuns.ALL[0].score
 
     private var card: ResultCard? = null
+
     private class Verified(val score: Int, val alt: Int)
 
     /** Replay-checked results by replay code. Only entries in this map are shown on any board. */
@@ -76,7 +77,8 @@ class Game(private val canvas: dynamic) {
     private var pendingDirty = false
     private val houseScores = HashMap<Int, Int>()
     private var houseScoreNow = 0
-    private var cycleStartMs = 0.0
+    private var cycleActive = false
+    private var cycleTicks = 0
     private val frameMs = DoubleArray(1800)
     private var frameCount = 0
     private var lastHeld = false
@@ -186,6 +188,7 @@ class Game(private val canvas: dynamic) {
             if (held) kiosk.press() else kiosk.release()
             lastHeld = held
         }
+        if (cycleActive) cycleTicks++
         val before = kiosk.mode
         kiosk.tick()
         handleEvent(kiosk.takeEvent())
@@ -218,7 +221,8 @@ class Game(private val canvas: dynamic) {
             Kiosk.Event.ROUND_READY -> {
                 audio.unlock()
                 endCycle()
-                cycleStartMs = nowMs()
+                cycleActive = true
+                cycleTicks = 0
                 input.lockedDevice = if (settings.singleDevice) input.lastPressDevice else null
                 input.resetToggle()
                 prepareRound()
@@ -420,13 +424,14 @@ class Game(private val canvas: dynamic) {
 
     val pendingChecks: Int get() = max(0, pending.size - pendingIdx)
 
+    /** Closes the running visitor cycle (round start to the next round start or the return to attract), measured in simulation ticks. */
     private fun endCycle() {
-        if (cycleStartMs <= 0.0) return
-        val sec = ((nowMs() - cycleStartMs) / 1000.0).toLong()
+        if (!cycleActive) return
+        val sec = (cycleTicks / 60).toLong()
         store.cycleSecondsTotal += sec
         store.cycles++
         if (sec > store.cycleMax) store.cycleMax = sec
-        cycleStartMs = 0.0
+        cycleActive = false
     }
 
     /** Frame interval statistics over the last 30 seconds of rendering: median, 99th percentile and maximum in milliseconds. */
@@ -589,7 +594,9 @@ class Game(private val canvas: dynamic) {
         return out
     }
 
-    fun setCourse(i: Int) { settings.courseMode = i }
+    fun setCourse(i: Int) {
+        settings.courseMode = i
+    }
 
     /** Test hook: fills the board with [n] entries that reuse the house runs, then re-checks them like a fresh load. */
     fun prefill(n: Int) {

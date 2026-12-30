@@ -5,7 +5,8 @@ This page lists what was actually run, so every claim can be checked against a f
 | Tool | What it did here | Evidence |
 |---|---|---|
 | **Kotlin 2.4.21 and the Kotlin Multiplatform Gradle plugin** (JetBrains) | One simulation compiled to JavaScript (Kotlin/JS IR, ES2015) for the browser and to JVM bytecode for bots and verification. `commonMain` is shared by both targets. | [build.gradle.kts](../../build.gradle.kts), `jvmTest` and `jsNodeTest` results in the README, [DETERMINISM.md](../DETERMINISM.md) |
-| **IntelliJ IDEA 2026.3.2 command-line formatter** (`bin/format.sh`) | Applied the Kotlin official code style to all 29 Kotlin files, then re-checked them in `-dry` mode (all well formed). | [format-check.log](format-check.log), [.editorconfig](../../.editorconfig), [.idea/codeStyles](../../.idea/codeStyles) |
+| **IntelliJ IDEA 2026.3.2 command-line formatter** (`bin/format.sh`) | Applied the Kotlin official code style to all 30 Kotlin files, then re-checked them in `-dry` mode: 30 of 30 well formed. | [format-check.log](format-check.log), [.editorconfig](../../.editorconfig), [.idea/codeStyles](../../.idea/codeStyles) |
+| **Kover 0.9.11** (JetBrains Kotlin code coverage Gradle plugin) | Measured line coverage of the `jvmTest` run: simulation 92.4 %, replay codec 94.7 %, booth logic 74.2 %. The bot and tool packages are run by hand and show 0 %. | [kover-summary.txt](kover-summary.txt) |
 | **IntelliJ IDEA runtime (JBR 25)** | The JDK that runs Gradle, the tests and the bot tools. | `JAVA_HOME` in the commands in the README |
 | **Shared run configurations** | One-click Gradle tasks for IDE users: `jvmTest`, `jsNodeTest`, `jsBrowserDistribution`, `botSweep`. | [.run/](../../.run) |
 | **kotlinx.serialization, kotlinx-browser** (JetBrains libraries) | Settings, board persistence and the DOM bindings. | `build.gradle.kts` |

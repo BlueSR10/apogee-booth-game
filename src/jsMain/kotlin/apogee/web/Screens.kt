@@ -168,7 +168,11 @@ class Viewer(private val canvas: dynamic, private val code: String) {
     private fun advance(ticks: Int) {
         val w = world ?: return
         val rn = run ?: return
-        repeat(ticks) { if (!w.finished) { w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false) } }
+        repeat(ticks) {
+            if (!w.finished) {
+                w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false)
+            }
+        }
     }
 
     private fun frame(now: Double) {

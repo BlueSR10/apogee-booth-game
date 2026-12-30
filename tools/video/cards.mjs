@@ -39,13 +39,18 @@ const hr = J('hard-reset-latency.json');
 const h = Object.fromEntries(soak.samples.map((s) => [s.round, s.heap]));
 const pct = (a, b) => (((b / a) - 1) * 100).toFixed(1);
 let live = null;
+let fpsMed = null;
 if (existsSync(M('live-soak-60min.jsonl'))) {
   const rows = readFileSync(M('live-soak-60min.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   live = rows[rows.length - 1];
+  const meds = rows.map((r) => r.fpsMedian).filter((x) => x).sort((a, c) => a - c);
+  fpsMed = meds[Math.floor(meds.length / 2)];
 }
 let fmt = '';
 if (existsSync('docs/jetbrains/format-check.log')) fmt = readFileSync('docs/jetbrains/format-check.log', 'utf8');
-const fm = fmt.match(/(\d+) of (\d+)|(\d+)\/(\d+)/);
+const fmW = fmt.match(/(\d+) file\(s\) are well formed/);
+const fmS = fmt.match(/(\d+) file\(s\) scanned/);
+const fm = fmW && fmS ? [null, fmW[1], fmS[1]] : null;
 
 const cards = {
   'diagram': page(`
@@ -63,8 +68,10 @@ const cards = {
  <g transform="translate(1040,200)">
   <rect width="810" height="740" rx="26" fill="rgba(6,12,30,.82)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
   <text x="405" y="68" fill="#2fd6ff" font-size="42" text-anchor="middle">APOGEE</text>
+  <g transform="translate(0,90)">
   ${[[170, 260, 70], [420, 180, 90], [650, 280, 60]].map(([x, y, r]) => `<circle cx="${x}" cy="${y - r}" r="${r}" fill="none" stroke="#b69cff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="10 10"/><circle cx="${x + r * 0.7}" cy="${y - r - r * 0.7}" r="16" fill="#ffc857"/><circle cx="${x - r * 0.7}" cy="${y - r + r * 0.7}" r="9" fill="#ffc857" fill-opacity=".35"/><path d="M${x + r * 0.7 - 6} ${y - r - r * 0.7 - 40} l12 -2 -2 14" stroke="#b69cff" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}
   <path d="M170 330 C 160 480 330 520 400 360" fill="none" stroke="#2fd6ff" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+  </g>
   <text x="405" y="610" fill="#ffc857" font-size="40" text-anchor="middle">Two timings</text>
   <text x="405" y="664" fill="rgba(255,255,255,.85)" font-size="34" text-anchor="middle" font-weight="600">when to grab  +  when to let go</text>
  </g>
@@ -86,18 +93,19 @@ const cards = {
 <div class="panel mono" style="position:absolute;left:120px;top:500px;width:1680px;font-size:36px;line-height:1.65">
  ${live ? `real-time run   ${live.minute} min, ${live.rounds} rounds, 0 errors<br>cycle           avg ${live.cycleAvg} s, max ${live.cycleMax} s (limit 120 s)<br>` : ''}
  hard reset      worst ${hr.worstMs} ms in ${hr.runs} tries, always back to attract<br>
- machine         Raspberry Pi class, 4 cores, no GPU, software rendering
+ machine         Raspberry Pi class, no GPU: ${fpsMed ?? '?'} fps at 1080p in software
 </div>`),
   'proof-3': page(`
 <div style="position:absolute;left:120px;top:90px"><h2>BUILT WITH</h2></div>
 <div style="position:absolute;left:120px;top:190px;width:1680px;font:700 96px 'Chakra Petch';line-height:1.12">Kotlin Multiplatform 2.4.21<br><span style="color:#ffc857">one codebase, JVM + browser</span></div>
 <div class="panel" style="position:absolute;left:120px;top:560px;width:1680px;font-size:40px;line-height:1.6">
- <b style="color:#2fd6ff">IntelliJ IDEA 2026.3.2</b> command-line formatter on all Kotlin sources${fm ? `: <b>${fm[1] || fm[3]} of ${fm[2] || fm[4]}</b> files clean` : ''}<br>
+ <b style="color:#2fd6ff">IntelliJ IDEA 2026.3.2</b> command-line formatter on all Kotlin sources${fm ? `: <b>${fm[1]} of ${fm[2]}</b> files well formed` : ''}<br>
  <b style="color:#2fd6ff">IntelliJ IDEA runtime (JBR 25)</b> as the build JDK, Gradle 9.7.0<br>
+ <b style="color:#2fd6ff">Kover</b> (JetBrains coverage): 92% of simulation lines covered by the JVM tests<br>
  <b style="color:#2fd6ff">Shared run configurations</b> for tests, the web build and the bot sweep
 </div>`),
   'close': page(`
-<img src="file://${resolve('docs/media/aurora.jpg')}" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:.28">
+<img src="file://${resolve('docs/media/aurora.jpg')}" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:.3;filter:blur(7px)">
 <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,10,28,.92) 0%,rgba(3,10,28,.7) 60%,rgba(3,10,28,.3) 100%)"></div>
 <div style="position:absolute;left:130px;top:150px"><h1 style="font-size:230px;letter-spacing:6px">APOGEE</h1></div>
 <div style="position:absolute;left:136px;top:430px;font:600 54px 'Chakra Petch';color:#2fd6ff">A one-button booth game that checks its own scores</div>

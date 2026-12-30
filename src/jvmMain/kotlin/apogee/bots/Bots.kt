@@ -124,9 +124,9 @@ class Bot(private val jitter: Int, private val topK: Int, seed: Int, private val
     }
 
     companion object {
-        fun play(seed: Int, bot: Bot): PlayResult {
-            val w = World(seed)
-            val rec = Recorder(seed)
+        fun play(seed: Int, bot: Bot, variant: Int = 0): PlayResult {
+            val w = World(seed, K.ROUND_TICKS, variant)
+            val rec = Recorder(seed, K.ROUND_TICKS, variant)
             while (!w.finished) {
                 val p = bot.decide(w)
                 rec.record(w.tick, p)

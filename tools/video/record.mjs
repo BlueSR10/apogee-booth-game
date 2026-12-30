@@ -16,6 +16,7 @@ const secs = (id) => Math.round(T[id] * FPS);
 const wanted = (id) => !only || only.includes(id);
 
 const star = show[0];
+const aurora = JSON.parse(readFileSync(process.argv[5] || 'docs/video/showcase-aurora.json', 'utf8'))[0];
 const fillers = show.slice(1);
 
 async function session(width, height, extra = {}, fn) {
@@ -97,6 +98,13 @@ await session(1920, 1080, {}, async (b) => {
     for (let i = 0; i < Math.round(T['s4-result-seconds'] * FPS); i++) await f(w, 2, 's4-result');
   }
   if (wanted('s5-booth')) {
+    if (!wanted('s3-round')) {
+      await A('force(true)'); await sim(2); await A('force(false)');
+      await A(`autoplay(${JSON.stringify(star.code)})`);
+      await sim(150 + 4520 + 2);
+      await A('autoplay(null)');
+      await sim(800);
+    }
     const total = secs('s5-booth');
     const parts = { attract: Math.round(total * 0.2), play: Math.round(total * 0.22), panel: Math.round(total * 0.33) };
     await A('autoplay(null)'); await sim(400);
@@ -104,14 +112,10 @@ await session(1920, 1080, {}, async (b) => {
     const wa = sceneWriter('s5a-aurora-attract');
     for (let i = 0; i < parts.attract; i++) await f(wa, 2, 's5a');
     const wp = sceneWriter('s5b-aurora-play');
-    await A('force(true)'); await f(wp, 2, 's5b'); await A('force(false)');
-    for (let i = 0; i < 74; i++) await f(wp, 2, 's5b');
-    let held = false;
-    for (let i = 0; i < parts.play - 75; i++) {
-      if (i % 22 === 0) { held = !held; await A(`force(${held})`); }
-      await f(wp, 2, 's5b');
-    }
-    await A('force(false)');
+    await A('force(true)'); await A('capture(2, ' + t + ')'); await A('force(false)');
+    await A(`autoplay(${JSON.stringify(aurora.code)})`);
+    await sim(150 + 1500);
+    for (let i = 0; i < parts.play; i++) await f(wp, 2, 's5b');
     const wo = sceneWriter('s5c-operator');
     await A('operator()');
     const resetAt = Math.round(parts.panel * 0.55);
@@ -120,7 +124,8 @@ await session(1920, 1080, {}, async (b) => {
       await f(wo, 2, 's5c');
     }
   }
-  writeFileSync(`${work}/events.json`, JSON.stringify(events));
+  const prevEvents = existsSync(`${work}/events.json`) ? JSON.parse(readFileSync(`${work}/events.json`, 'utf8')) : {};
+writeFileSync(`${work}/events.json`, JSON.stringify({ ...prevEvents, ...events }));
   manifest.marks = { ...(manifest.marks || {}), ...marks };
 });
 

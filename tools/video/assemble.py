@@ -233,6 +233,7 @@ for sc, nm in (('s1-hook', 's1-hook'), ('s2-concept', 's2-concept'), ('s3-round'
     run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-ar', str(SR), '-ac', '1', tmp])
     with wave.open(tmp) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+    x *= 0.9 / np.abs(x).max()
     off = start_of[sc] + (LEAD if sc != 's3-round' else 3.0)
     if off + len(x) / SR > start_of[sc] + next(e['duration'] for e in timeline if e['scene'] == sc) + 0.01:
         print('WARNING: narration of', sc, 'overruns its scene by', round(off + len(x) / SR - (start_of[sc] + next(e['duration'] for e in timeline if e['scene'] == sc)), 2), 's')
@@ -247,7 +248,7 @@ pcm = (np.clip(mix, -1, 1) * 32767).astype(np.int16)
 with wave.open(f'{work}/mix.wav', 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
-if not audio_only:
+if True:
     run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{work}/video-silent.mp4', '-i', f'{work}/mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest',
          '-movflags', '+faststart', out])
     probe = run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).stdout.strip()

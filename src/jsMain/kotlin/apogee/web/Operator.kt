@@ -89,7 +89,7 @@ class Operator(private val game: Game) {
   <div><b>${st.aborted}</b> walk-aways</div>
   <div><b>$avg s</b> avg cycle, max <b>${st.cycleMax} s</b> (limit 120 s)</div>
   <div><b>${st.entries.size}</b> board entries, <b>${game.pendingChecks}</b> awaiting replay check, <b>${st.rejected}</b> rejected</div>
-  <div><b>${ft[1].toInt()} ms</b> frame p99 (median ${ft[0].toInt()}, max ${ft[2].toInt()})</div>
+  <div><b>${if (ft[1] > 0.0) "${ft[1].toInt()} ms" else "-"}</b> frame p99 (median ${ft[0].toInt()}, max ${ft[2].toInt()})</div>
   <div><b>${st.operatorDenied}</b> denied panel attempts</div>
   <div><b>${st.ascent}</b> m booth ascent</div>
   <div><b>${game.fpsNow().toInt()}</b> fps (min ${game.fpsMin.toInt()})</div>

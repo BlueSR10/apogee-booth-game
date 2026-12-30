@@ -1,5 +1,5 @@
-Test results (Gradle), rules v1
-JVM (JDK 25, IntelliJ IDEA runtime): 9 tests, 0 failures, run at 2026-12-30T20:12:37.646Z
+Test results (Gradle), rules v1, run after the final formatter pass
+JVM (JDK 25, IntelliJ IDEA runtime): 9 tests, 0 failures, run at 2026-12-30T23:03:34.480Z
   KioskTest.hardResetClearsHeldButtonAndTimers[jvm]
   KioskTest.walkingAwayDuringPlayEndsTheRoundAndResets[jvm]
   KioskTest.resultAcceptsNextPlayerOnlyAfterMinimumTime[jvm]
@@ -9,7 +9,7 @@ JVM (JDK 25, IntelliJ IDEA runtime): 9 tests, 0 failures, run at 2026-12-30T20:1
   ConformanceTest.replayIsRepeatable[jvm]
   ConformanceTest.scriptedInputGoldenDigests[jvm]
   ConformanceTest.codecRoundTrip[jvm]
-Kotlin/JS on Node 26: 9 tests, 0 failures, run at 2026-12-30T20:13:40.715Z
+Kotlin/JS on Node 26: 9 tests, 0 failures, run at 2026-12-30T23:05:44.965Z
   KioskTest.fullCycleStaysWithinTwoMinutes[js, node]
   KioskTest.walkingAwayDuringPlayEndsTheRoundAndResets[js, node]
   KioskTest.resultAcceptsNextPlayerOnlyAfterMinimumTime[js, node]

@@ -1,6 +1,7 @@
 plugins {
     kotlin("multiplatform") version "2.4.21"
     kotlin("plugin.serialization") version "2.4.21"
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
 group = "dev.apogee"
