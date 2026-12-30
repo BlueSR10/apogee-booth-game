@@ -115,6 +115,7 @@ await session(1920, 1080, {}, async (b) => {
     await A('force(true)'); await A('capture(2, ' + t + ')'); await A('force(false)');
     await A(`autoplay(${JSON.stringify(aurora.code)})`);
     await sim(150 + 1500);
+    await A('takeEvents()');
     for (let i = 0; i < parts.play; i++) await f(wp, 2, 's5b');
     const wo = sceneWriter('s5c-operator');
     await A('operator()');

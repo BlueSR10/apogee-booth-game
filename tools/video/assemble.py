@@ -90,8 +90,8 @@ if not audio_only:
     sped = [m['frame'] for m in manifest['marks'].get('s3-round', []) if m['speed'] == 3]
     if sped:
         a, b = min(sped) / FPS, (max(sped) + 1) / FPS
-        caps3.append(drawtext('3x speed', a, b, 44, 'h-120'))
-    caps3.append(drawtext('Purple ghost: the house pro on the same course', 3.5, 9.5, 30))
+        caps3.append(drawtext('3x speed', a, b, 44, 'h-300'))
+    caps3.append(drawtext('Purple ghost: the house pro on the same course', 3.5, 9.5, 30, 'h-300'))
     add('s3-round', [clip_from_frames('s3', 's3-round', caps3)])
     # 4
     add('s4-result', [clip_from_frames('s4a', 's4-result', [drawtext('Result card: rank, gap to the house pro, replay QR', 0.5, 6.5, 32)]), phone_clip('s4b', 0)])
@@ -211,6 +211,8 @@ if 's5-booth' in start_of:
     a_dur = nframes('s5a-aurora-attract') / FPS
     play_at = s5 + a_dur
     for e in events.get('s5b', []):
+        if e['frame'] == 0:
+            continue  # events of the fast-forwarded part before the first recorded frame
         event_sounds(sfx, play_at + (e['frame'] + 1) / FPS, e['ev'], e['combo'])
 
 # ambient pad for the whole video
@@ -240,6 +242,8 @@ for sc, nm in (('s1-hook', 's1-hook'), ('s2-concept', 's2-concept'), ('s3-round'
     put(narr, x, off)
 
 mix = narr * 1.0 + sfx * 0.55 + pad
+for nm_, a_ in (('narr', narr), ('sfx', sfx * 0.55), ('pad', pad)):
+    print(nm_, 'peak', round(float(np.abs(a_).max()), 2), 'at', round(int(np.abs(a_).argmax()) / SR, 1), 's')
 # gentle limiter
 peak = np.abs(mix).max()
 if peak > 0.95: mix *= 0.95 / peak

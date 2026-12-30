@@ -149,7 +149,7 @@ class Viewer(private val canvas: dynamic, private val code: String) {
         a.textContent = "Play APOGEE yourself"
         a.setAttribute(
             "style",
-            "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:#ffc857;color:#07122e;font:700 20px 'Chakra Petch',sans-serif;text-decoration:none;cursor:pointer"
+            "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:#ffc857;color:#07122e;font:700 20px 'Chakra Petch',sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap"
         )
         doc.body.appendChild(a)
         if (capture) {
@@ -208,11 +208,15 @@ class Viewer(private val canvas: dynamic, private val code: String) {
             ui.text("${ui.fmtScore(w.maxAlt.toInt())} m", 30.0 * u, 100.0 * u, 74.0, "#ffffff", 700, "left", true)
             ui.text("${Layers.NAMES[w.layer].uppercase()}  ·  TIME ${ui.clock(w.ticksLeft)}", 30.0 * u, 150.0 * u, 30.0, "rgba(255,255,255,0.9)", 700)
             val col = if (verified) "rgba(47,214,255,1)" else "rgba(255,93,122,1)"
+            // keep the verdict above the "Play APOGEE yourself" button, which is about 96 CSS pixels tall at the bottom
+            val dpr = r.w / (js("window.innerWidth") as Number).toDouble()
+            val floor = r.h - 96.0 * dpr
+            ui.panel(r.w * 0.05, floor - 235.0 * u, r.w * 0.9, 195.0 * u, 0.8)
             if (verified) {
-                ui.text("VERIFIED REPLAY", r.w / 2, r.h - 190.0 * u, 40.0, col, 700, "center")
-                ui.text("${callsign.uppercase()}  ·  ${ui.fmtScore(claimed)} pts", r.w / 2, r.h - 140.0 * u, 36.0, "#ffffff", 700, "center")
-            } else ui.text("COULD NOT VERIFY THIS LINK", r.w / 2, r.h - 160.0 * u, 40.0, col, 700, "center")
-            ui.body("Re-simulated on this device. Nothing was uploaded.", r.w / 2, r.h - 98.0 * u, 26.0, "rgba(255,255,255,0.85)", "center")
+                ui.text("VERIFIED REPLAY", r.w / 2, floor - 170.0 * u, 40.0, col, 700, "center")
+                ui.text("${callsign.uppercase()}  ·  ${ui.fmtScore(claimed)} pts", r.w / 2, floor - 120.0 * u, 36.0, "#ffffff", 700, "center")
+            } else ui.text("COULD NOT VERIFY THIS LINK", r.w / 2, floor - 140.0 * u, 40.0, col, 700, "center")
+            ui.body("Re-simulated on this device. Nothing was uploaded.", r.w / 2, floor - 68.0 * u, 26.0, "rgba(255,255,255,0.9)", "center")
         } else {
             r.ctx.fillStyle = "#07122e"
             r.ctx.fillRect(0.0, 0.0, r.w, r.h)
