@@ -14,7 +14,20 @@ class Operator(private val game: Game) {
     }
 
     fun toggle() {
-        if (root != null) close() else open()
+        if (root != null) {
+            close()
+            return
+        }
+        val pin = game.settings.pin
+        if (pin.isNotEmpty()) {
+            val answer = js("window.prompt('Operator PIN')") as String?
+            if (answer != pin) {
+                game.store.operatorDenied++
+                game.save()
+                return
+            }
+        }
+        open()
     }
 
     private fun close() {
@@ -35,7 +48,8 @@ class Operator(private val game: Game) {
     private fun render() {
         val s = game.settings
         val st = game.store
-        val avg = if (st.rounds > 0) st.cycleSecondsTotal / st.rounds else 0L
+        val avg = if (st.cycles > 0) st.cycleSecondsTotal / st.cycles else 0L
+        val ft = game.frameStats()
         val courses = StringBuilder()
         courses.append("<option value='-1'${if (s.courseMode < 0) " selected" else ""}>Auto (course of the day)</option>")
         for (i in HouseRuns.ALL.indices) courses.append(
@@ -56,6 +70,9 @@ class Operator(private val game: Game) {
   <label><input id="op-safe" type="checkbox" ${if (s.safePalette) "checked" else ""}> Color-blind safe palette</label>
   <label>Course <select id="op-course">$courses</select></label>
   <label>Booth ascent goal (m) <input id="op-goal" type="number" min="1000" step="1000" value="${s.goal}"></label>
+  <label><input id="op-single" type="checkbox" ${if (s.singleDevice) "checked" else ""}> One input device per round</label>
+  <label><input id="op-toggle" type="checkbox" ${if (s.toggleInput) "checked" else ""}> Toggle input (press to grab, press again to release)</label>
+  <label>Operator PIN (empty = none) <input id="op-pin" type="password" maxlength="12" value="${s.pin}"></label>
   <label>Public URL for result QR <input id="op-url" type="text" placeholder="https://..." value="${s.publicUrl}"></label>
  </div>
  <div class="row">
@@ -70,8 +87,10 @@ class Operator(private val game: Game) {
  <div class="stats">
   <div><b>${st.rounds}</b> rounds</div>
   <div><b>${st.aborted}</b> walk-aways</div>
-  <div><b>$avg s</b> avg cycle (limit 120 s)</div>
-  <div><b>${st.entries.size}</b> board entries</div>
+  <div><b>$avg s</b> avg cycle, max <b>${st.cycleMax} s</b> (limit 120 s)</div>
+  <div><b>${st.entries.size}</b> board entries, <b>${game.pendingChecks}</b> awaiting replay check, <b>${st.rejected}</b> rejected</div>
+  <div><b>${ft[1].toInt()} ms</b> frame p99 (median ${ft[0].toInt()}, max ${ft[2].toInt()})</div>
+  <div><b>${st.operatorDenied}</b> denied panel attempts</div>
   <div><b>${st.ascent}</b> m booth ascent</div>
   <div><b>${game.fpsNow().toInt()}</b> fps (min ${game.fpsMin.toInt()})</div>
   <div><b>${game.courseName()}</b> rules v${K.RULES_VERSION}</div>
@@ -95,6 +114,9 @@ class Operator(private val game: Game) {
             val v = el("op-goal").value.unsafeCast<String>().toLongOrNull()
             if (v != null && v >= 1000L) s.goal = v
         })
+        el("op-single").addEventListener("change", { _: dynamic -> s.singleDevice = el("op-single").checked == true })
+        el("op-toggle").addEventListener("change", { _: dynamic -> s.toggleInput = el("op-toggle").checked == true; game.input.toggleMode = s.toggleInput })
+        el("op-pin").addEventListener("change", { _: dynamic -> s.pin = (el("op-pin").value as String).trim() })
         el("op-url").addEventListener("change", { _: dynamic -> s.publicUrl = (el("op-url").value as String).trim() })
         el("op-full").addEventListener("click", { _: dynamic -> doc.documentElement.requestFullscreen() })
         el("op-reset").addEventListener("click", { _: dynamic -> game.hardResetNow() })
@@ -116,6 +138,7 @@ class Operator(private val game: Game) {
                         game.store.entries.clear(); game.store.entries.addAll(data.entries)
                         game.store.ascent = data.ascent; game.store.rounds = data.rounds
                         game.store.houseOverrides.clear(); game.store.houseOverrides.putAll(data.houseOverrides)
+                        game.revalidate()
                         game.save()
                         render()
                     }

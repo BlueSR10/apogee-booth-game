@@ -1,5 +1,5 @@
 // Offline-first service worker: precaches the whole game so it runs without any network.
-const CACHE = 'apogee-v1';
+const CACHE = 'apogee-__BUILD__';
 const FILES = ['./', 'index.html', 'apogee.js', 'manifest.webmanifest', 'icon.svg',
   'fonts/ChakraPetch-SemiBold.ttf', 'fonts/ChakraPetch-Bold.ttf', 'fonts/AtkinsonHyperlegibleNext.ttf', 'fonts/JetBrainsMono.ttf'];
 self.addEventListener('install', (e) => {

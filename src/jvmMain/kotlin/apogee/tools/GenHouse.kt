@@ -30,7 +30,7 @@ fun main(args: Array<String>) {
     sb.append("object HouseRuns {\n")
     sb.append("    class House(val seed: Int, val score: Int, val code: String)\n\n")
     sb.append("    val ALL: List<House> = listOf(\n")
-    for (p in chosen) sb.append("        House(${p.seed}, ${p.score}, \"${p.code}\"),\n")
+    for (p in chosen) sb.append("        House(\n            ${p.seed},\n            ${p.score},\n            \"${p.code}\",\n        ),\n")
     sb.append("    )\n}\n")
     out.writeText(sb.toString())
     println("wrote ${out.path} with ${chosen.size} courses; scores ${chosen.map { it.score }}")

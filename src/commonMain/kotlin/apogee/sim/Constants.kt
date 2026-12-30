@@ -21,9 +21,9 @@ object K {
     const val LOOKAHEAD = 0.22
     const val BUFFER_TICKS = 15
 
-    const val NET_DROP = 250.0
-    const val NET_BOOST = 360.0
-    const val STUN_TICKS = 66
+    const val NET_DROP = 170.0
+    const val NET_BOOST = 430.0
+    const val STUN_TICKS = 54
     const val X_LIMIT = 380.0
 
     const val CATCH_WINDOW_TICKS = 110

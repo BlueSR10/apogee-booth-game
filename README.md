@@ -25,8 +25,12 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 * **RELEASE**: you fly on with all that speed. Catch the next satellite on the way up.
 * Two timings decide everything: *when to grab* (every satellite is on its own orbit) and *when to let go*.
 * A catch that gains height chains into a **perfect chain** and a growing multiplier. Missing the next catch breaks it.
-* Fall below the safety net and it throws you back up, at the cost of a second and a half.
+* Fall below the safety net and it throws you back up, at the cost of about a second of stun and a short climb back.
 * Five layers: Troposphere, Stratosphere, Mesosphere, Thermosphere, Exosphere. Reach 7,000 m ("the limit") and the round ends early with a time bonus.
+
+## How it differs from other swing games
+
+Swing games usually hang you from fixed hooks: the only question is when to let go. In APOGEE every hook is a **satellite on its own orbit**. That adds a second question, *when to grab*, because the anchor is moving when you latch on, and reeling in a moving anchor trades its motion and the tether's length for speed. A catch that is early, late or on the wrong side of the orbit gives a different launch, so the same course plays differently from one attempt to the next. Around that single mechanic the project adds what a booth needs and a jam game usually lacks: a serverless replay QR, a shared booth goal that changes the rules for later players, and an operator panel.
 
 ## Built for the booth, not just for one player
 
@@ -36,13 +40,14 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 | Round under 3 minutes | 75 s round, 2.5 s countdown, result page that returns to attract after 12 s. One cycle is under 100 s. |
 | Clean reset between players | The kiosk state machine ([Kiosk.kt](src/commonMain/kotlin/apogee/booth/Kiosk.kt)) owns every timer. Walking away mid-round ends the round after 20 s; a result screen nobody touches returns to the attract loop after 12 s. Tested in [KioskTest.kt](src/commonTest/kotlin/apogee/booth/KioskTest.kt). |
 | Stable over long sessions | See "Measured" below. The page needs no network once loaded; a service worker precaches it. |
-| Cheat-proof leaderboard without a server | A score is never stored, only the input log. The board re-simulates every run on load and drops any that do not reproduce. |
+| Tamper-evident leaderboard without a server | Every board entry carries its input log. After load and after every import, each entry is re-simulated in the background while the kiosk is idle; an entry that does not reproduce its claimed score is deleted, and an entry that has not been checked yet is not shown. This shows that the inputs produce the score. It cannot show that a person, not a script, pressed the button. |
 | Share a result | The result card shows a QR code. It opens `?r=<replay>`, which re-simulates the run on the phone, shows it as verified and offers a button to play. No account, nothing uploaded. |
 | Beat the pro | Every course ships a house pro run. Staff can record any visitor's round as the new house ghost from the operator panel. |
 | Crowd goal | Everyone's altitude adds to the **booth ascent** bar. At half of the daily goal the **aurora** unlocks for later players: perfect chains are worth double. The flag is part of the replay, so verification still works. |
-| Staff controls | Hidden operator panel (press and hold the top-left corner for 2 seconds, or Ctrl+Shift+O): volume, motion and color-blind palette, course of the day, goal, public URL for the QR, hard reset, clear board, export and import JSON, live statistics. |
+| One player at a time | During a round only the input device that started it counts (pointer, keyboard or gamepad), so a bystander cannot interrupt. Can be switched off in the operator panel. |
+| Staff controls | Hidden operator panel (press and hold the top-left corner for 2 seconds, or Ctrl+Shift+O; optional PIN): volume, motion and color-blind palette, toggle input, course of the day, goal, public URL for the QR, hard reset, clear board, export and import JSON, live statistics including cycle time and frame-time p99. |
 | Second screen | Open the same address with `?screen=board` on another display for a live scoreboard (BroadcastChannel, still no server). |
-| Accessibility | Color-blind safe palette, reduced motion, large text readable at 2 m, Atkinson Hyperlegible Next for text. |
+| Accessibility | Color-blind safe palette, reduced motion, an optional toggle input (press to grab, press again to release) for players who cannot hold a button, large HUD type on dark plates, Atkinson Hyperlegible Next for text. |
 
 ## Determinism: one Kotlin simulation, verified on three engines
 
@@ -94,11 +99,11 @@ docs/                                 architecture, determinism, operator guide,
 
 ## JetBrains tools used
 
-See [docs/jetbrains/README.md](docs/jetbrains/README.md) for what was run, with logs. In short: Kotlin (compiler and Multiplatform plugin), IntelliJ IDEA 2026.3.2 command-line tools (`format.sh` for style checks and `inspect.sh` for inspections), the IntelliJ IDEA runtime (JBR 25) as the build JDK, and the shared run configurations in `.run/`.
+See [docs/jetbrains/README.md](docs/jetbrains/README.md) for what was run, with logs. In short: Kotlin (compiler and Multiplatform plugin), IntelliJ IDEA 2026.3.2 command-line tools (`format.sh` for style checks), the IntelliJ IDEA runtime (JBR 25) as the build JDK, and the shared run configurations in `.run/`.
 
 ## Originality, data and trademarks
 
-* All code, art and sound are original to this project and generated procedurally; the only third-party files are the fonts listed in [NOTICE](NOTICE).
+* All code, art and sound are original to this project and generated procedurally; the third-party code and fonts that ship in the build (kotlinx libraries, a QR encoder, the webpack runtime and three open fonts) are listed in [NOTICE](NOTICE), each with its license text in `THIRD_PARTY_LICENSES/`.
 * The game uses no Riot Games names, art, maps, characters or mechanics, and does not use the GRID data set.
 * "Cloud9", "JetBrains" and "Riot Games" are trademarks of their owners and are used here only to name the hackathon and tools. No logos are bundled. QR is a registered trademark of DENSO WAVE INCORPORATED.
 

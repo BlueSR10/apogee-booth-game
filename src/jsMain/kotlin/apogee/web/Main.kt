@@ -10,7 +10,8 @@ fun main() {
         screen == "board" -> Spectator(canvas).start()
         else -> {
             val game = Game(canvas)
-            Operator(game).install()
+            val operator = Operator(game)
+            operator.install()
             game.start()
             val dbg = js("({})")
             dbg.force = { v: dynamic -> game.forceInput(if (v == null) null else (v == true)) }
@@ -18,6 +19,11 @@ fun main() {
             dbg.houseCodes = { val a = js("[]"); for (h in apogee.booth.HouseRuns.ALL) a.push(h.code); a }
             dbg.verify = { c: dynamic -> game.verify(c as String) }
             dbg.setAscent = { m: Double -> game.setAscent(m) }
+            dbg.board = { JSON.stringify(game.boardMessage()) }
+            dbg.held = { game.input.held }
+            dbg.prefill = { n: Int -> game.prefill(n) }
+            dbg.setCourse = { i: Int -> game.setCourse(i) }
+            dbg.operator = { operator.toggle() }
             dbg.state = { game.debugState() }
             dbg.fast = { n: Int -> game.fastForward(n) }
             dbg.capture = { n: Int, now: Double -> game.captureStep(n, now) }

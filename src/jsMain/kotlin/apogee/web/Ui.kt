@@ -47,7 +47,7 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         ctx.fillText(s, x, y)
     }
 
-    fun panel(x: Double, y: Double, pw: Double, ph: Double, alpha: Double = 0.55) {
+    fun panel(x: Double, y: Double, pw: Double, ph: Double, alpha: Double = 0.82) {
         ctx.fillStyle = "rgba(6,12,30,$alpha)"
         ctx.roundedRect(x, y, pw, ph, 18.0 * unit)
         ctx.fill()
@@ -150,7 +150,8 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         // booth ascent
         ascentBar(w - m - 560.0 * unit, h - 70.0 * unit, 560.0 * unit, ascent + world.maxAlt.toLong(), goal)
         if (hint) {
-            val a = 0.65 + 0.35 * sin(now * 3.0)
+            val a = 0.75 + 0.25 * sin(now * 3.0)
+            plate(w / 2, h - 171.0 * unit, 900.0 * unit, 76.0 * unit)
             text("HOLD to reel in   |   RELEASE to fling", w / 2, h - 160.0 * unit, 40.0, txt(palette.text, a), 700, "center")
         }
         if (world.stun > 0) text("CAUGHT BY THE NET", w / 2, h * 0.36, 56.0, txt(palette.danger), 700, "center")
@@ -171,6 +172,13 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         text(if (down) "REEL" else "HOLD", cx, cy + 9.0 * unit, 24.0, if (down) "#07122e" else txt(palette.text), 700, "center")
     }
 
+    /** Dark backing plate so instruction text stays readable on a bright sky. */
+    private fun plate(cx: Double, cy: Double, pw: Double, ph: Double) {
+        ctx.fillStyle = "rgba(4,10,28,0.78)"
+        ctx.roundedRect(cx - pw / 2, cy - ph / 2, pw, ph, ph / 2)
+        ctx.fill()
+    }
+
     fun ascentBar(x: Double, y: Double, bw: Double, total: Long, goal: Long) {
         text("BOOTH ASCENT", x, y - 12.0 * unit, 22.0, txt(palette.text, 0.85), 600)
         text("${fmt(min(total, goal).toInt())} / ${fmt(goal.toInt())} m", x + bw, y - 12.0 * unit, 22.0, txt(palette.text, 0.85), 600, "right", true)
@@ -182,6 +190,7 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         val frac = (progress * 3.0) % 1.0
         val scale = 1.0 + 0.5 * (1.0 - smooth(frac * 3.0))
         text("${max(1, remaining)}", w / 2, h * 0.45, 260.0 * scale, txt(palette.text, 1.0 - frac * 0.6), 700, "center", true, "middle")
+        plate(w / 2, h * 0.68 + 20.0 * unit, 1000.0 * unit, 170.0 * unit)
         text("HOLD to reel in   |   RELEASE to fling", w / 2, h * 0.68, 46.0, txt(palette.accent2), 700, "center")
         text("Chain perfect catches for a multiplier", w / 2, h * 0.68 + 60.0 * unit, 30.0, txt(palette.text, 0.85), 600, "center")
     }

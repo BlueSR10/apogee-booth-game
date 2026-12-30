@@ -15,6 +15,9 @@ class Settings(
     var courseMode: Int = -1,
     var attract: Boolean = true,
     var publicUrl: String = "",
+    var singleDevice: Boolean = true,
+    var toggleInput: Boolean = false,
+    var pin: String = "",
 )
 
 @Serializable
@@ -25,6 +28,10 @@ class StoreData(
     var rounds: Int = 0,
     var aborted: Int = 0,
     var cycleSecondsTotal: Long = 0L,
+    var cycles: Int = 0,
+    var cycleMax: Long = 0L,
+    var rejected: Int = 0,
+    var operatorDenied: Int = 0,
     var houseOverrides: MutableMap<Int, String> = HashMap(),
 )
 

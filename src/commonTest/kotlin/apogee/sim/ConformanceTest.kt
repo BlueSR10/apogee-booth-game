@@ -41,11 +41,9 @@ class ConformanceTest {
 
     @Test
     fun scriptedInputGoldenDigests() {
-        val expected = mapOf(1 to -997739745, 2 to 8552611, 3 to -1891518932, 12345 to -588610877)
-        for ((s, digest) in expected) {
-            val o = assertNotNull(Replay.simulate(scriptedRun(s, s * 7 + 1)))
-            assertEquals(digest, o.digest, "digest for seed $s")
-        }
+        val expected = mapOf(1 to 341740562, 2 to -464165909, 3 to -1267592174, 12345 to 1398660535)
+        val actual = expected.keys.associateWith { s -> assertNotNull(Replay.simulate(scriptedRun(s, s * 7 + 1))).digest }
+        assertEquals(expected, actual)
     }
 
     @Test

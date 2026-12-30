@@ -1,0 +1,6 @@
+# Bot sweep, 2026-12-30, rules v1, 8 seeded rounds per level
+# ./gradlew botSweep -Prounds=8 -Plevels=pro,good,average,novice
+pro: median=5545 min=4813 max=7189 limit=0/8
+good: median=3328 min=2191 max=4640 limit=0/8
+average: median=996 min=357 max=3597 limit=0/8
+novice: median=449 min=302 max=829 limit=0/8

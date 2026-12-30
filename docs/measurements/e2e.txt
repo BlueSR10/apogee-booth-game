@@ -1,0 +1,11 @@
+PASS  forged score on a valid replay is replaced by the re-simulated score  (FORGED|5689|4959;)
+PASS  damaged replay is rejected and removed  (rejected=1)
+PASS  a mouse press starts the countdown  (READY)
+PASS  round is running  (PLAY)
+PASS  keyboard is ignored during a mouse round
+PASS  the device that started the round still works
+PASS  toggle input: first press holds, second press releases  (true/false)
+PASS  operator panel stays closed with a wrong PIN and counts the attempt  (denied=1)
+PASS  operator panel opens with the right PIN
+
+9 passed, 0 failed. 2026-12-30T20:55:22.856Z. Chromium Chrome/156.0.0.0

@@ -29,17 +29,33 @@ class Spectator(canvas: dynamic) {
         r.resize()
         js("window").addEventListener("resize", { _: dynamic -> r.resize() })
         val ch = js("new BroadcastChannel('apogee-booth')")
-        ch.onmessage = { e: dynamic ->
-            val d = e.data
-            mode = d.mode as String
-            alt = (d.alt as Number).toInt(); score = (d.score as Number).toInt(); left = (d.left as Number).toInt()
-            ghostAlt = (d.ghostAlt as Number).toInt(); ascent = (d.ascent as Number).toDouble(); goal = (d.goal as Number).toDouble()
-            top = d.top as String; course = (d.course as Number).toInt(); card = d.card as String; cardScore = (d.cardScore as Number).toInt()
+        ch.onmessage = { e: dynamic -> apply(e.data) }
+        if (capture) {
+            val dbg = js("({})")
+            dbg.feed = { d: dynamic -> apply(d) }
+            dbg.render = { now: Double -> draw(now) }
+            js("window").__spectator = dbg
+            draw(0.0)
+        } else {
+            js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
         }
-        js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
     }
 
     private fun frame(now: Double) {
+        draw(now)
+        js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
+    }
+
+    private fun apply(d: dynamic) {
+        mode = d.mode as String
+        alt = (d.alt as Number).toInt(); score = (d.score as Number).toInt(); left = (d.left as Number).toInt()
+        ghostAlt = (d.ghostAlt as Number).toInt(); ascent = (d.ascent as Number).toDouble(); goal = (d.goal as Number).toDouble()
+        top = d.top as String; course = (d.course as Number).toInt(); card = d.card as String; cardScore = (d.cardScore as Number).toInt()
+    }
+
+    private val capture: Boolean = (js("new URLSearchParams(window.location.search).has('capture')") as Boolean)
+
+    private fun draw(now: Double) {
         val ctx = r.ctx
         ui.layout(r.w, r.h)
         val u = ui.unit
@@ -90,7 +106,6 @@ class Spectator(canvas: dynamic) {
             i++
         }
         ui.ascentBar(80.0 * u, r.h - 90.0 * u, r.w - 160.0 * u, ascent.toLong() + (if (mode == "PLAY") alt.toLong() else 0L), goal.toLong())
-        js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
         @Suppress("UNUSED_EXPRESSION") now
     }
 }
@@ -137,29 +152,54 @@ class Viewer(private val canvas: dynamic, private val code: String) {
             "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:#ffc857;color:#07122e;font:700 20px 'Chakra Petch',sans-serif;text-decoration:none;cursor:pointer"
         )
         doc.body.appendChild(a)
-        js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
+        if (capture) {
+            val dbg = js("({})")
+            dbg.step = { ticks: Int, now: Double -> advance(ticks); draw(now) }
+            dbg.verified = { verified }
+            js("window").__viewer = dbg
+            draw(0.0)
+        } else {
+            js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
+        }
+    }
+
+    private val capture: Boolean = (js("new URLSearchParams(window.location.search).has('capture')") as Boolean)
+
+    private fun advance(ticks: Int) {
+        val w = world ?: return
+        val rn = run ?: return
+        repeat(ticks) { if (!w.finished) { w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false) } }
     }
 
     private fun frame(now: Double) {
         val dt = clamp(now - last, 0.0, 0.1)
         last = now
+        val w0 = world
+        val rn0 = run
+        if (w0 != null && rn0 != null) {
+            if (!w0.finished) {
+                acc += dt
+                var n = 0
+                while (acc >= K.DT && n < 5) {
+                    w0.step(rn0.pressedAt(w0.tick, cursor)); r.onEvents(w0, Palette.DEFAULT, false); acc -= K.DT; n++
+                }
+            } else {
+                holdAfterEnd += dt
+                if (holdAfterEnd > 5.0) {
+                    world = World(rn0.seed, rn0.ticks, rn0.variant); cursor[0] = 0; holdAfterEnd = 0.0; r.resetCamera()
+                }
+            }
+        }
+        draw(now)
+        js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
+    }
+
+    private fun draw(now: Double) {
         val w = world
         val rn = run
         ui.layout(r.w, r.h)
         val u = ui.unit
         if (w != null && rn != null) {
-            if (!w.finished) {
-                acc += dt
-                var n = 0
-                while (acc >= K.DT && n < 5) {
-                    w.step(rn.pressedAt(w.tick, cursor)); r.onEvents(w, Palette.DEFAULT, false); acc -= K.DT; n++
-                }
-            } else {
-                holdAfterEnd += dt
-                if (holdAfterEnd > 5.0) {
-                    world = World(rn.seed, rn.ticks, rn.variant); cursor[0] = 0; holdAfterEnd = 0.0; r.resetCamera()
-                }
-            }
             r.frame(Scene(w, null, min(1.0, acc / K.DT), apogee.booth.Mode.PLAY, now, Palette.DEFAULT, false, false, w.aurora))
             ui.text("${ui.fmtScore(w.maxAlt.toInt())} m", 30.0 * u, 100.0 * u, 74.0, "#ffffff", 700, "left", true)
             ui.text("${Layers.NAMES[w.layer].uppercase()}  ·  TIME ${ui.clock(w.ticksLeft)}", 30.0 * u, 150.0 * u, 30.0, "rgba(255,255,255,0.9)", 700)
@@ -174,6 +214,5 @@ class Viewer(private val canvas: dynamic, private val code: String) {
             r.ctx.fillRect(0.0, 0.0, r.w, r.h)
             ui.text(error ?: "", r.w / 2, r.h / 2, 40.0, "#ffffff", 700, "center")
         }
-        js("window").requestAnimationFrame({ t: Double -> frame(t / 1000.0) })
     }
 }

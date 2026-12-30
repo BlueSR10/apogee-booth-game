@@ -1,0 +1,21 @@
+Test results (Gradle), rules v1
+JVM (JDK 25, IntelliJ IDEA runtime): 9 tests, 0 failures, run at 2026-12-30T20:12:37.646Z
+  KioskTest.hardResetClearsHeldButtonAndTimers[jvm]
+  KioskTest.walkingAwayDuringPlayEndsTheRoundAndResets[jvm]
+  KioskTest.resultAcceptsNextPlayerOnlyAfterMinimumTime[jvm]
+  KioskTest.fullCycleStaysWithinTwoMinutes[jvm]
+  ConformanceTest.tamperedReplayDoesNotMatchTheClaimedScore[jvm]
+  ConformanceTest.houseRunsReproduceJvmDigestsOnEveryPlatform[jvm]
+  ConformanceTest.replayIsRepeatable[jvm]
+  ConformanceTest.scriptedInputGoldenDigests[jvm]
+  ConformanceTest.codecRoundTrip[jvm]
+Kotlin/JS on Node 26: 9 tests, 0 failures, run at 2026-12-30T20:13:40.715Z
+  KioskTest.fullCycleStaysWithinTwoMinutes[js, node]
+  KioskTest.walkingAwayDuringPlayEndsTheRoundAndResets[js, node]
+  KioskTest.resultAcceptsNextPlayerOnlyAfterMinimumTime[js, node]
+  KioskTest.hardResetClearsHeldButtonAndTimers[js, node]
+  ConformanceTest.houseRunsReproduceJvmDigestsOnEveryPlatform[js, node]
+  ConformanceTest.scriptedInputGoldenDigests[js, node]
+  ConformanceTest.tamperedReplayDoesNotMatchTheClaimedScore[js, node]
+  ConformanceTest.replayIsRepeatable[js, node]
+  ConformanceTest.codecRoundTrip[js, node]

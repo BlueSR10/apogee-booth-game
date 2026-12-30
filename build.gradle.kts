@@ -47,3 +47,9 @@ tasks.register<JavaExec>("runMain") {
     args = (project.findProperty("args") ?: "").toString().split(" ").filter { it.isNotEmpty() }
     dependsOn("jvmMainClasses")
 }
+
+// Stamp the service-worker cache name so a redeployed build replaces what a kiosk cached earlier.
+tasks.withType<ProcessResources>().configureEach {
+    val stamp = System.currentTimeMillis().toString()
+    filesMatching("sw.js") { filter { line: String -> line.replace("__BUILD__", stamp) } }
+}

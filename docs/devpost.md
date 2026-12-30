@@ -8,17 +8,17 @@ APOGEE
 
 ## Tagline
 
-A one-button booth game: grab a passing satellite, fling yourself higher, and prove your score with a QR code, no server needed.
+A one-button booth game: grab a passing satellite, fling yourself higher, and carry a verifiable replay of your score on a QR code, no server needed.
 
 ## What it does
 
-APOGEE is a 75-second arcade game built to run unattended at a Cloud9 or JetBrains booth. You hold one button (any key, mouse, touch or gamepad button) to reel in the satellite the on-screen ring points at, and release to fling yourself upward at the speed you built. Every satellite is on its own orbit, so there are two timings to master: *when to grab* and *when to let go*. Catches that gain height chain into a multiplier. You climb through five atmosphere layers, from the Troposphere to the Exosphere, and a safety net rescues you when you fall.
+APOGEE is a 75-second arcade game built to run unattended at a Cloud9 or JetBrains booth. You hold one button (any key, mouse, touch or gamepad button) to reel in the satellite the on-screen ring points at, and release to fling yourself upward at the speed you built. Every satellite is on its own orbit, so there are two timings to master: *when to grab* and *when to let go*. Swing games usually hang you from fixed hooks, where only the release matters; here the hook is moving when you latch on, so the same course plays differently every attempt. Catches that gain height chain into a multiplier. You climb through five atmosphere layers, from the Troposphere to the Exosphere, and a safety net rescues you when you fall.
 
 Around the game sits a booth kit that staff can actually run:
 
 * attract loop with a looping house-pro run and one-line captions, so nobody needs a tutorial;
 * a state machine that resets everything between visitors, ends the round if someone walks away, and keeps one full cycle under 100 seconds;
-* a leaderboard that never stores a score, only the button presses, and re-simulates every run when it is shown, so a tampered entry simply does not verify;
+* a leaderboard whose entries carry their button presses. Each entry is re-simulated in the background after load and after every import, and an entry that does not reproduce its score is deleted. That shows the inputs produce the score; it cannot show that a person pressed the button;
 * a result card with a QR code. Scanning it opens a page that replays the run on the phone, re-checks the score and shows it as verified. There is no account and nothing is uploaded;
 * a "house pro" ghost to beat on every course, which staff can replace with any visitor's round;
 * a shared **booth ascent** bar: everyone's altitude adds up, and at half of the daily goal the **aurora** unlocks for later players (perfect chains worth double). The flag travels inside the replay, so verification still works;
@@ -45,7 +45,7 @@ A booth game has to work with zero explanation, finish quickly, survive a whole 
 
 ## What is original
 
-All code, graphics and sounds are written for this project (graphics are drawn at run time, sounds are synthesized at run time). The only third-party files are three open fonts and one QR encoder, listed in `NOTICE`. The game uses no Riot Games assets or names and no GRID data.
+All code, graphics and sounds are written for this project (graphics are drawn at run time, sounds are synthesized at run time). The third-party code and fonts in the build (kotlinx libraries, a QR encoder, the webpack runtime, three open fonts) are listed in `NOTICE`, with their license texts in `THIRD_PARTY_LICENSES/`. The game uses no Riot Games assets or names and no GRID data.
 
 ## Built with
 

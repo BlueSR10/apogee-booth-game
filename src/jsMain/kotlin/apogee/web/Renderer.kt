@@ -550,11 +550,17 @@ class Renderer(private val canvas: dynamic) {
             ctx.lineWidth = 2.0 * unit
             ctx.beginPath(); ctx.moveTo(sx(a.x), sy(a.y)); ctx.lineTo(x, y); ctx.stroke()
         }
-        ctx.fillStyle = rgba(s.palette.ghost, 0.95)
-        ctx.font = "700 ${20.0 * unit}px 'Chakra Petch', sans-serif"
-        ctx.textAlign = "left"
-        ctx.textBaseline = "middle"
-        ctx.fillText("HOUSE PRO", x + r * 1.6, y)
+        val px = sx(s.world.drawX(s.alpha))
+        val py = sy(s.world.drawY(s.alpha))
+        val dx = px - x
+        val dy = py - y
+        if (dx * dx + dy * dy > 220.0 * 220.0 * unit * unit) {
+            ctx.fillStyle = rgba(s.palette.ghost, 0.95)
+            ctx.font = "700 ${20.0 * unit}px 'Chakra Petch', sans-serif"
+            ctx.textAlign = "center"
+            ctx.textBaseline = "middle"
+            ctx.fillText("HOUSE PRO", x, y - r * 2.8)
+        }
     }
 
     private fun updateParticles(dt: Double) {
