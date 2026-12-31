@@ -7,7 +7,7 @@ recorded bot runs, which the captions say. Narration is synthesized speech (Pipe
 | # | Time | On screen | Narration (docs/video/narration.json) |
 |---|---|---|---|
 | 1 | 0:00 | Attract loop with the title and a house run | The three jobs of a booth game |
-| 2 | 0:16 | Card: fixed hooks versus orbiting satellites, then slow-motion play | HOLD to reel in, RELEASE to fling; two timings |
+| 2 | 0:16 | Slow-motion play, then a card: fixed hooks versus orbiting satellites | HOLD to reel in, RELEASE to fling; two timings |
 | 3 | 0:34 | One full round against the house-pro ghost, middle section at 3x | Round length, ring, perfect chain, net, ghost, layers |
 | 4 | 1:28 | Result card with rank and QR, then the phone replay page (emulated phone frame, same page) | QR replays and re-checks the score |
 | 5 | 1:47 | Attract with booth ascent and aurora, aurora play, operator panel, second-screen scoreboard | Booth kit |
