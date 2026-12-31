@@ -23,14 +23,14 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 
 * **HOLD** the button (any key, mouse, touch or gamepad button): the tether latches onto the satellite the ring is pointing at and reels you in. Reeling in while you swing speeds you up.
 * **RELEASE**: you fly on with all that speed. Catch the next satellite on the way up.
-* Two timings decide everything: *when to grab* (every satellite is on its own orbit) and *when to let go*.
+* Two timings decide everything: *when to grab* (satellites drift on their own orbits: 40 % of them in the Troposphere, 70 % in the Stratosphere, 85 % in the Mesosphere and all of them above) and *when to let go*.
 * A catch that gains height chains into a **perfect chain** and a growing multiplier. Missing the next catch breaks it.
 * Fall below the safety net and it throws you back up, at the cost of about a second of stun and a short climb back.
 * Five layers: Troposphere, Stratosphere, Mesosphere, Thermosphere, Exosphere. Reach 7,000 m ("the limit") and the round ends early with a time bonus.
 
 ## How it differs from other swing games
 
-Swing games usually hang you from fixed hooks: the only question is when to let go. In APOGEE every hook is a **satellite on its own orbit**. That adds a second question, *when to grab*, because the anchor is moving when you latch on, and reeling in a moving anchor trades its motion and the tether's length for speed. A catch that is early, late or on the wrong side of the orbit gives a different launch, so the same course plays differently from one attempt to the next. Around that single mechanic the project adds what a booth needs and a jam game usually lacks: a serverless replay QR, a shared booth goal that changes the rules for later players, and an operator panel.
+Swing games usually hang you from fixed hooks: the only question is when to let go. In APOGEE most hooks are **satellites on their own orbits** (40 % of them in the Troposphere, 70 % in the Stratosphere, 85 % in the Mesosphere, all of them in the two top layers; the share is set in `Course.kt`). That adds a second question, *when to grab*, because the anchor is moving when you latch on, and reeling in a moving anchor trades its motion and the tether's length for speed. A catch that is early, late or on the wrong side of the orbit gives a different launch, so the same course plays differently from one attempt to the next. Around that single mechanic the project adds what a booth needs and a jam game usually lacks: a serverless replay QR, a shared booth goal that changes the rules for later players, and an operator panel.
 
 ## Built for the booth, not just for one player
 
