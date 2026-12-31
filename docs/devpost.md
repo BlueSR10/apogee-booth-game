@@ -54,7 +54,7 @@ Kotlin, Kotlin Multiplatform, Kotlin/JS, Gradle, kotlinx.serialization, Canvas 2
 
 ## Try it
 
-* Play: `PLAY_URL`
-* Source (Apache-2.0): `REPO_URL`
-* Video: `VIDEO_URL`
+* Play: https://bluesr10.github.io/apogee-booth-game/
+* Source (Apache-2.0): https://github.com/BlueSR10/apogee-booth-game
+* Video: the YouTube link in this submission's video field
 * Testing instructions: open the play link, hold any key, the mouse button or a touch to start. A round takes 75 seconds. To see the operator panel press Ctrl+Shift+O. To test a result link, scan the QR code at the end of a round or open `?r=<code>` from the result card.

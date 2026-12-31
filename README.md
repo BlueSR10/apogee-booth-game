@@ -7,8 +7,8 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 
 | | |
 |---|---|
-| Play in the browser | `PLAY_URL` (static site, works offline once loaded) |
-| Demo video (under 3 minutes) | `VIDEO_URL` |
+| Play in the browser | https://bluesr10.github.io/apogee-booth-game/ (static site, works offline once loaded) |
+| Demo video (under 3 minutes) | linked from the Devpost entry for this project |
 | License | Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
 | Stack | Kotlin Multiplatform 2.4.21 (JS + JVM), Gradle 9.7.0, Canvas2D, WebAudio |
 
