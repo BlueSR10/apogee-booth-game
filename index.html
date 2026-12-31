@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#07122e">
+<title>APOGEE - booth game</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="license" href="NOTICE">
+<style>
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; src: url('fonts/ChakraPetch-SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 700; src: url('fonts/ChakraPetch-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 200 800; src: url('fonts/AtkinsonHyperlegibleNext.ttf') format('truetype'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url('fonts/JetBrainsMono.ttf') format('truetype'); }
+html, body { margin: 0; height: 100%; background: #07122e; overflow: hidden; overscroll-behavior: none; }
+canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: none; }
+#op { position: fixed; inset: 0; background: rgba(3, 8, 24, 0.82); display: flex; align-items: center; justify-content: center; z-index: 10; font-family: 'Atkinson Hyperlegible Next', sans-serif; color: #f4fbff; cursor: default; }
+#op .opbox { background: #0d1b40; border: 2px solid #2fd6ff55; border-radius: 16px; padding: 24px 32px; width: min(1120px, 94vw); max-height: 92vh; overflow: auto; }
+#op h2 { margin: 0 0 14px; font-family: 'Chakra Petch', sans-serif; letter-spacing: 1px; }
+#op .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px 24px; }
+#op label { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+#op input[type=text], #op input[type=number], #op input[type=password], #op select { flex: 1; font-size: 16px; padding: 6px; background: #07122e; color: #fff; border: 1px solid #2fd6ff66; border-radius: 6px; }
+#op .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+#op button, #op .file { font-size: 17px; padding: 10px 16px; background: #14306b; color: #fff; border: 1px solid #2fd6ff88; border-radius: 8px; cursor: pointer; }
+#op button.on { background: #7a5d00; border-color: #ffc857; }
+#op .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; font-size: 16px; }
+#op .stats b { font-family: 'JetBrains Mono', monospace; font-size: 22px; color: #ffc857; }
+#op .hint { opacity: .75; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<noscript>APOGEE needs JavaScript.</noscript>
+<script src="apogee.js"></script>
+</body>
+</html>

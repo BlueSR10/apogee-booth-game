@@ -1,0 +1,10 @@
+{
+  "name": "APOGEE booth game",
+  "short_name": "APOGEE",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07122e",
+  "theme_color": "#07122e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
