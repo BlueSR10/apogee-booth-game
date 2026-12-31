@@ -214,7 +214,8 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
     fun attract(now: Double, top: List<Entry>, board: String, ascent: Long, goal: Long, tipIndex: Int, demoScore: Int, aurora: Boolean) {
         // dim left side for the title
         val g = ctx.createLinearGradient(0.0, 0.0, w * 0.6, 0.0)
-        g.addColorStop(0.0, "rgba(3,8,24,0.72)")
+        g.addColorStop(0.0, "rgba(3,8,24,0.86)")
+        g.addColorStop(0.7, "rgba(3,8,24,0.55)")
         g.addColorStop(1.0, "rgba(3,8,24,0.0)")
         ctx.fillStyle = g
         ctx.fillRect(0.0, 0.0, w, h)

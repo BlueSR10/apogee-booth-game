@@ -1,6 +1,8 @@
 {
  "node": "v26.15.1",
+ "nodeV8": "14.6.202.34-node.59",
  "chromium": "Chrome/156.0.0.0",
+ "chromiumV8": "15.6.75.113",
  "rows": [
   {
    "fn": "sin",

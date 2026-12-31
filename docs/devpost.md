@@ -12,7 +12,7 @@ A one-button booth game: grab a passing satellite, fling yourself higher, and ca
 
 ## What it does
 
-APOGEE is a 75-second arcade game built to run unattended at a Cloud9 or JetBrains booth. You hold one button (any key, mouse, touch or gamepad button) to reel in the satellite the on-screen ring points at, and release to fling yourself upward at the speed you built. Every satellite is on its own orbit, so there are two timings to master: *when to grab* and *when to let go*. Swing games usually hang you from fixed hooks, where only the release matters; here the hook is moving when you latch on, so the same course plays differently every attempt. Catches that gain height chain into a multiplier. You climb through five atmosphere layers, from the Troposphere to the Exosphere, and a safety net rescues you when you fall.
+APOGEE is a 75-second arcade game built for event booths such as the Cloud9 and JetBrains booths, where it has to run unattended. You hold one button (any key, mouse, touch or gamepad button) to reel in the satellite the on-screen ring points at, and release to fling yourself upward at the speed you built. Every satellite is on its own orbit, so there are two timings to master: *when to grab* and *when to let go*. Swing games usually hang you from fixed hooks, where only the release matters; here the hook is moving when you latch on, so the same course plays differently every attempt. Catches that gain height chain into a multiplier. You climb through five atmosphere layers, from the Troposphere to the Exosphere, and a safety net rescues you when you fall.
 
 Around the game sits a booth kit that staff can actually run:
 
@@ -41,8 +41,22 @@ A booth game has to work with zero explanation, finish quickly, survive a whole 
 1. **Zero explanation**: a single input and a visible target ring. The attract loop plays a real run with captions.
 2. **Short rounds and a hard cycle limit**: 75 s round, 2.5 s countdown, 12 s result page. The kiosk state machine is pure code covered by unit tests; walking away ends a round after 20 seconds.
 3. **Built for a full day, measured for an hour**: no network after the first load, no external assets, bounded storage. We measured it: 500 accelerated rounds on a full board with zero errors, and a 59-minute real-time unattended run (39 rounds, zero errors, average cycle 89 s). On our GPU-less test machine the game ran at about 24 fps at 1080p; we have not measured a machine with a GPU. All raw files are in `docs/measurements`.
-4. **Trustworthy scores without a server**: the simulation is deterministic. It uses only addition, subtraction, multiplication, division, square root and floor on doubles, because trigonometry gives different results on the JVM and in JavaScript (we measured it with a script, `tools/trig-probe.mjs`: the results differ between the JVM, Node and Chromium). A conformance test replays twelve JVM-recorded runs on the JVM and in Node and requires an identical score and rolling state digest; the same runs were also verified inside Chromium. The kiosk board re-simulates its stored entries in the background, and nine browser checks with real input events cover that, the one-device-per-round rule, toggle input and the operator PIN.
-5. **Tuned difficulty**: a look-ahead bot, with adjustable timing jitter, plays seeded courses on the JVM. We used its score distributions to tune the physics: a novice-level bot still scores a few hundred points and a pro-level bot reaches the upper layers. We have not run a playtest with people.
+4. **Trustworthy scores without a server**: the simulation is deterministic. It uses only addition, subtraction, multiplication, division, square root and floor on doubles, because trigonometry gives different results on the JVM and in JavaScript (we measured it with a script, `tools/trig-probe.mjs`: the results differ between the JVM, Node and Chromium). A conformance test replays twelve JVM-recorded runs on the JVM and in Node and requires an identical score and rolling state digest; the same runs were also verified inside Chromium. The kiosk board re-simulates its stored entries in the background, and nine browser checks cover that, the one-device-per-round rule, toggle input and the operator PIN (they use real mouse and key events; the PIN check opens the panel through a test hook).
+5. **Tuned difficulty**: a look-ahead bot, with adjustable timing jitter, plays seeded courses on the JVM. We used its score distributions to tune the physics: a novice-level bot still scores a few hundred points and a pro-level bot scores around 5,500. We have not run a playtest with people.
+
+## Challenges
+
+Replays can only be trusted if every device computes the same result, and JavaScript engines do not agree on trigonometry. We measured it bit for bit (`tools/trig-probe.mjs`), then wrote the simulation with only addition, subtraction, multiplication, division, square root and floor, and orbits that rotate by literal pre-computed steps. Keeping a kiosk honest for a full day was the other: the board has a hard size cap, every stored entry is re-checked, and the cycle timer counts simulation ticks.
+
+## Accomplishments
+
+Twelve recorded runs reproduce the same score and state digest on the JVM, in Node and in Chromium, and the phone replay page, the kiosk board and the tests all run the same Kotlin code.
+
+## What's next
+
+Testing with real visitors at a real booth: the difficulty was tuned with bots only, and we have not measured the game on a machine with a GPU.
+
+The name fits the theme: the limit is a number on screen (7,000 m), and the booth's shared climb changes the rules for the next visitor when it is half way there.
 
 ## What is original
 

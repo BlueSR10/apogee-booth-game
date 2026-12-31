@@ -29,4 +29,4 @@ Orbits are advanced by rotating a relative position with literal cos/sin step va
 
 ## Replay format
 
-`base64url( rulesAndVariant(1), seed(4), ticks(varint), edgeCount(varint), edgeDeltas(varint)..., score(varint), digest(4) )`. Only button edges are stored (typically 100 to 300 bytes). The score and digest in the link are claims; the viewer and the board always recompute them.
+`base64url( rulesAndVariant(1), seed(4), ticks(varint), edgeCount(varint), edgeDeltas(varint)..., score(varint), digest(4) )`. Only button edges are stored (the twelve house-pro runs are 223 to 430 bytes). The score and digest in the link are claims; the viewer and the board always recompute them.

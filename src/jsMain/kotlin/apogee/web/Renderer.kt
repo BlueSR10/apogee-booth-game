@@ -356,6 +356,7 @@ class Renderer(private val canvas: dynamic) {
     }
 
     private fun drawLayerLines(s: Scene) {
+        if (s.mode == Mode.ATTRACT) return
         for (i in 1 until Layers.FLOORS.size) {
             val y = sy(Layers.FLOORS[i])
             if (y < -40 || y > h + 40) continue

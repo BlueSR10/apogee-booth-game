@@ -28,8 +28,8 @@ def nframes(scene):
     return len([f for f in os.listdir(f'{work}/frames/{scene}') if f.endswith('.jpg')])
 
 
-def drawtext(text, start, end, size=36, y='h-96'):
-    safe = text.replace("'", '').replace(':', ' -').replace(',', ' ')
+def drawtext(text, start, end, size=36, y='h-170'):
+    safe = text.replace("'", '').replace(':', '\\:')
     return (f"drawtext=fontfile={FONT}:text='{safe}':fontsize={size}:fontcolor=white:box=1:boxcolor=0x050a1ccc:boxborderw=16:"
             f"x=(w-text_w)/2:y={y}:enable='between(t,{start:.2f},{end:.2f})'")
 
@@ -77,7 +77,7 @@ def add(scene, parts):
 
 
 if not audio_only:
-    honest = drawtext('Real build rendered frame by frame - inputs from recorded bot runs - sound effects re-created from the game audio recipes', 0.8, 6.0, 26, 'h-175')
+    honest = drawtext('Real build rendered frame by frame, inputs from recorded bot runs, sound effects re-created from the game audio recipes', 0.8, 6.0, 26, 'h-170')
     # 1
     add('s1-hook', [clip_from_frames('s1', 's1-hook', [honest])])
     # 2: slow motion first, then the diagram
@@ -97,9 +97,9 @@ if not audio_only:
     # 4
     add('s4-result', [clip_from_frames('s4a', 's4-result', [drawtext('Result card: rank, gap to the house pro, replay QR', 0.5, 6.5, 32)]), phone_clip('s4b', 0)])
     # 5
-    add('s5-booth', [clip_from_frames('s5a', 's5a-aurora-attract', [drawtext('Everyone climbs together: half of the daily goal unlocks the aurora', 0.3, 4.0, 32)]),
+    add('s5-booth', [clip_from_frames('s5a', 's5a-aurora-attract', [drawtext('Later that day the booth passes half of its daily goal and the aurora unlocks', 0.3, 4.0, 32)]),
                      clip_from_frames('s5b', 's5b-aurora-play', [drawtext('Aurora active: perfect chains count double', 0.3, 3.0, 32)]),
-                     clip_from_frames('s5c', 's5c-operator', ['crop=1280:720:320:180,scale=1920:1080:flags=lanczos', drawtext('Operator panel: hard reset back to the attract loop', 0.3, 4.0, 32)]),
+                     clip_from_frames('s5c', 's5c-operator', ['crop=1280:720:320:180,scale=1920:1080:flags=lanczos', drawtext('Operator panel: Hard reset to attract (worst of 20 tries: %s ms)' % json.load(open('docs/measurements/hard-reset-latency.json'))['worstMs'], 0.3, 4.0, 32, '40')]),
                      clip_from_frames('s5d', 's5d-spectator', [drawtext('Second screen: live scoreboard from the same page, no server', 0.3, 4.0, 32)])])
     # 6
     third = T['s6-proof'] / 3

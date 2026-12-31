@@ -22,6 +22,7 @@ const b = await launch({});
 await b.goto('about:blank');
 const chromium = await b.eval(probe);
 const ua = await b.eval('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]');
+const chromiumV8 = (await b.send('Browser.getVersion')).jsVersion;
 await b.close();
 const jvm = readFileSync(jvmFile, 'utf8').trim();
 const parse = (t) => new Map(t.split('\n').map((l) => { const [k, i, h] = l.split(' '); return [k + ' ' + i, h]; }));
@@ -32,6 +33,6 @@ const rows = fns.map((fn) => {
   for (const [k, h] of J) if (k.startsWith(fn + ' ')) { n++; if (N.get(k) !== h) jn++; if (C.get(k) !== h) jc++; if (N.get(k) !== C.get(k)) nc++; }
   return { fn, inputs: n, jvmVsNode: jn, jvmVsChromium: jc, nodeVsChromium: nc };
 });
-const report = { node: process.version, chromium: ua, rows };
+const report = { node: process.version, nodeV8: process.versions.v8, chromium: ua, chromiumV8, rows };
 console.log(rows.map((r) => `${r.fn.padEnd(6)} jvm/node ${String(r.jvmVsNode).padStart(3)}  jvm/chromium ${String(r.jvmVsChromium).padStart(3)}  node/chromium ${String(r.nodeVsChromium).padStart(3)}  of ${r.inputs}`).join('\n'));
 writeFileSync(out, JSON.stringify(report, null, 1));

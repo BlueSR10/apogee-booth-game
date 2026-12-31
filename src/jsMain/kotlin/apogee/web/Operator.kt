@@ -92,9 +92,12 @@ class Operator(private val game: Game) {
   <div><b>${if (ft[1] > 0.0) "${ft[1].toInt()} ms" else "-"}</b> frame p99 (median ${ft[0].toInt()}, max ${ft[2].toInt()})</div>
   <div><b>${st.operatorDenied}</b> denied panel attempts</div>
   <div><b>${st.ascent}</b> m booth ascent</div>
-  <div><b>${game.fpsNow().toInt()}</b> fps (min ${game.fpsMin.toInt()})</div>
+  <div><b>${if (game.framesMeasured) game.fpsNow().toInt().toString() else "-"}</b> fps (min ${
+            if (game.framesMeasured) game.fpsMin.toInt().toString() else "-"
+        })</div>
   <div><b>${game.courseName()}</b> rules v${K.RULES_VERSION}</div>
  </div>
+ ${if (game.localOnly && s.publicUrl.isBlank()) "<p class=\"hint\">This page runs from a file or localhost, so phones could not open its address. Result QR codes point to $DEFAULT_PUBLIC_URL until a public URL is set above.</p>" else ""}
  <p class="hint">Spectator screen: open this address with <code>?screen=board</code> on a second display. Reset gesture: press and hold the top-left corner for 2 seconds.</p>
 </div>"""
         doc.getElementById("op-url").value = s.publicUrl

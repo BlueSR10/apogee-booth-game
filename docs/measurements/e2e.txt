@@ -8,4 +8,4 @@ PASS  toggle input: first press holds, second press releases  (true/false)
 PASS  operator panel stays closed with a wrong PIN and counts the attempt  (denied=1)
 PASS  operator panel opens with the right PIN
 
-9 passed, 0 failed. 2026-12-31T00:00:32.946Z. Chromium Chrome/156.0.0.0
+9 passed, 0 failed. 2026-12-31T01:13:07.268Z. Chromium Chrome/156.0.0.0

@@ -89,7 +89,7 @@ const cards = {
   'proof-2': page(`
 <div style="position:absolute;left:120px;top:90px"><h2>RUNS LIKE A KIOSK</h2></div>
 <div style="position:absolute;left:120px;top:190px;font:700 150px 'Chakra Petch';color:#ffc857;line-height:1">${soak.rounds} rounds, ${soak.errors.length} errors</div>
-<div style="position:absolute;left:120px;top:370px;font:600 42px 'Chakra Petch'">full board of ${soak.prefill} entries, accelerated; heap round 300 to ${soak.rounds}: +${pct(h[300], h[soak.rounds])}%</div>
+<div style="position:absolute;left:120px;top:370px;font:600 42px 'Chakra Petch'">full board of ${soak.prefill} entries, accelerated; heap round 100 to ${soak.rounds}: ${pct(h[100], h[soak.rounds]) >= 0 ? '+' : ''}${pct(h[100], h[soak.rounds])}%</div>
 <div class="panel mono" style="position:absolute;left:120px;top:500px;width:1680px;font-size:36px;line-height:1.65">
  ${live ? `real-time run   ${live.minute} min, ${live.rounds} rounds, 0 errors<br>cycle           avg ${live.cycleAvg} s, max ${live.cycleMax} s (limit 120 s)<br>` : ''}
  hard reset      worst ${hr.worstMs} ms in ${hr.runs} tries, always back to attract<br>

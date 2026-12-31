@@ -365,7 +365,16 @@ class Game(private val canvas: dynamic) {
         Persist.saveStore(store)
     }
 
+    /** True when the page is not reachable from a phone (opened from a file or from this machine). */
+    val localOnly: Boolean
+        get() {
+            val loc = js("window.location")
+            val host = loc.hostname as String
+            return (loc.protocol as String) == "file:" || host == "localhost" || host == "127.0.0.1"
+        }
+
     private fun publicBase(): String {
+        if (localOnly) return DEFAULT_PUBLIC_URL
         val loc = js("window.location")
         val href = loc.href as String
         val cut = href.indexOfAny(charArrayOf('?', '#'))
@@ -620,6 +629,7 @@ class Game(private val canvas: dynamic) {
 
     // operator-facing helpers
     fun fpsNow(): Double = fps
+    val framesMeasured: Boolean get() = frameCount > 0
     fun hardResetNow() {
         kiosk.hardReset(); handleEvent(kiosk.takeEvent())
     }
@@ -637,3 +647,6 @@ class Game(private val canvas: dynamic) {
 
     fun courseName(): String = "Course ${courseIndexNow() + 1}"
 }
+
+/** Address the result QR points to when the page runs from a file or localhost and the operator has not set one. */
+const val DEFAULT_PUBLIC_URL = "https://bluesr10.github.io/apogee-booth-game/"

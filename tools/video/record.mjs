@@ -121,6 +121,7 @@ await session(1920, 1080, {}, async (b) => {
     await A('operator()');
     const resetAt = Math.round(parts.panel * 0.55);
     for (let i = 0; i < parts.panel; i++) {
+      if (i === resetAt - 20) await b.eval("document.getElementById('op-reset').style.outline = '4px solid #ffc857'");
       if (i === resetAt) await b.eval("document.getElementById('op-reset').click()");
       await f(wo, 2, 's5c');
     }

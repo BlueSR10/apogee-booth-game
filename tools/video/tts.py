@@ -1,4 +1,4 @@
-"""Synthesizes the narration with Piper (voice "joe", public domain) and derives scene durations.
+"""Synthesizes the narration with Piper (voice "joe", dataset license CC0, see NOTICE) and derives scene durations.
 Usage: <piper venv python> tools/video/tts.py <work-dir> <piper-dir>
 Writes <work-dir>/narr/<scene>.wav and <work-dir>/timing.json (seconds per scene)."""
 import json, subprocess, sys, wave, os, math
