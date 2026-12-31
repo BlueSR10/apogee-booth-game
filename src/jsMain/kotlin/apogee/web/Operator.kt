@@ -72,8 +72,8 @@ class Operator(private val game: Game) {
   <label>Booth ascent goal (m) <input id="op-goal" type="number" min="1000" step="1000" value="${s.goal}"></label>
   <label><input id="op-single" type="checkbox" ${if (s.singleDevice) "checked" else ""}> One input device per round</label>
   <label><input id="op-toggle" type="checkbox" ${if (s.toggleInput) "checked" else ""}> Toggle input (press to grab, press again to release)</label>
-  <label>Operator PIN (empty = none) <input id="op-pin" type="password" maxlength="12" value="${s.pin}"></label>
-  <label>Public URL for result QR <input id="op-url" type="text" placeholder="https://..." value="${s.publicUrl}"></label>
+  <label>Operator PIN (empty = none) <input id="op-pin" type="password" maxlength="12"></label>
+  <label>Public URL for result QR <input id="op-url" type="text" placeholder="https://..."></label>
  </div>
  <div class="row">
   <button id="op-full">Fullscreen</button>
@@ -97,6 +97,8 @@ class Operator(private val game: Game) {
  </div>
  <p class="hint">Spectator screen: open this address with <code>?screen=board</code> on a second display. Reset gesture: press and hold the top-left corner for 2 seconds.</p>
 </div>"""
+        doc.getElementById("op-url").value = s.publicUrl
+        doc.getElementById("op-pin").value = s.pin
         bind()
     }
 
@@ -136,7 +138,7 @@ class Operator(private val game: Game) {
                     val data = Persist.importJson(reader.result as String)
                     if (data != null) {
                         game.store.entries.clear(); game.store.entries.addAll(data.entries)
-                        game.store.ascent = data.ascent; game.store.rounds = data.rounds
+                        game.store.ascent = data.ascent.coerceIn(0L, 10L * game.settings.goal); game.store.rounds = data.rounds
                         game.store.houseOverrides.clear(); game.store.houseOverrides.putAll(data.houseOverrides)
                         game.revalidate()
                         game.save()

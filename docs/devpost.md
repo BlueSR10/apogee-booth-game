@@ -27,6 +27,7 @@ Around the game sits a booth kit that staff can actually run:
 ## How it was built and which JetBrains tools did what
 
 * **Kotlin Multiplatform (Kotlin 2.4.21, JetBrains)**: the entire rules engine is one Kotlin module compiled to JavaScript for the browser and to the JVM for bots, tests and verification. Sharing one codebase is what makes the verified leaderboard possible.
+* **Kover 0.9.11 (JetBrains)**: line coverage of the JVM tests, simulation 92.4 %, replay codec 94.7 % (`docs/jetbrains/kover-summary.txt`).
 * **IntelliJ IDEA 2026.3.2 command-line formatter**: applied the Kotlin official code style to all sources and re-checked them (`format-check.log` in the repository).
 * **IntelliJ IDEA runtime (JBR 25)** runs Gradle, the tests and the bot tools; shared run configurations for IDE users are in `.run/`.
 * **kotlinx.serialization and kotlinx-browser** (JetBrains libraries) for persistence and DOM access; **JetBrains Mono** for the on-screen digits.
@@ -39,9 +40,9 @@ A booth game has to work with zero explanation, finish quickly, survive a whole 
 
 1. **Zero explanation**: a single input and a visible target ring. The attract loop plays a real run with captions.
 2. **Short rounds and a hard cycle limit**: 75 s round, 2.5 s countdown, 12 s result page. The kiosk state machine is pure code covered by unit tests; walking away ends a round after 20 seconds.
-3. **Stable all day**: no network after the first load, no external assets, bounded storage. We measured it: 500 accelerated rounds on a full board with zero errors, and a 59-minute real-time unattended run (39 rounds, zero errors, average cycle 89 s). On our GPU-less test machine the game ran at about 24 fps at 1080p; we have not measured a machine with a GPU. All raw files are in `docs/measurements`.
+3. **Built for a full day, measured for an hour**: no network after the first load, no external assets, bounded storage. We measured it: 500 accelerated rounds on a full board with zero errors, and a 59-minute real-time unattended run (39 rounds, zero errors, average cycle 89 s). On our GPU-less test machine the game ran at about 24 fps at 1080p; we have not measured a machine with a GPU. All raw files are in `docs/measurements`.
 4. **Trustworthy scores without a server**: the simulation is deterministic. It uses only addition, subtraction, multiplication, division, square root and floor on doubles, because trigonometry gives different results on the JVM and in JavaScript (we measured it, even between Node and Chromium). A conformance test replays twelve JVM-recorded runs on the JVM and in Node and requires an identical score and rolling state digest; the same runs were also verified inside Chromium. The kiosk board re-simulates its stored entries in the background, and nine browser checks with real input events cover that, the one-device-per-round rule, toggle input and the operator PIN.
-5. **Tuned difficulty**: a look-ahead bot, with adjustable timing jitter, plays seeded courses on the JVM. We used its score distributions to tune the physics so beginners still score a few hundred points and a precise player can reach the upper layers.
+5. **Tuned difficulty**: a look-ahead bot, with adjustable timing jitter, plays seeded courses on the JVM. We used its score distributions to tune the physics: a novice-level bot still scores a few hundred points and a pro-level bot reaches the upper layers. We have not run a playtest with people.
 
 ## What is original
 

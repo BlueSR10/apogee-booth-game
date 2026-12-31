@@ -44,10 +44,10 @@ Swing games usually hang you from fixed hooks: the only question is when to let 
 | Share a result | The result card shows a QR code. It opens `?r=<replay>`, which re-simulates the run on the phone, shows it as verified and offers a button to play. No account, nothing uploaded. |
 | Beat the pro | Every course ships a house pro run. Staff can record any visitor's round as the new house ghost from the operator panel. |
 | Crowd goal | Everyone's altitude adds to the **booth ascent** bar. At half of the daily goal the **aurora** unlocks for later players: perfect chains are worth double. The flag is part of the replay, so verification still works. |
-| One player at a time | During a round only the input device that started it counts (pointer, keyboard or gamepad), so a bystander cannot interrupt. Can be switched off in the operator panel. |
+| One player at a time | During a round only the kind of input device that started it counts (pointer, keyboard or gamepad), so a bystander on another kind of device cannot interrupt. Can be switched off in the operator panel. |
 | Staff controls | Hidden operator panel (press and hold the top-left corner for 2 seconds, or Ctrl+Shift+O; optional PIN): volume, motion and color-blind palette, toggle input, course of the day, goal, public URL for the QR, hard reset, clear board, export and import JSON, live statistics including cycle time and frame-time p99. |
 | Second screen | Open the same address with `?screen=board` on another display for a live scoreboard (BroadcastChannel, still no server). |
-| Accessibility | Color-blind safe palette, reduced motion, an optional toggle input (press to grab, press again to release) for players who cannot hold a button, large HUD type on dark plates, Atkinson Hyperlegible Next for text. |
+| Accessibility | Color-blind safe palette, reduced motion, an optional toggle input (press to grab, press again to release) for players who cannot hold a button, large HUD type with drop shadows and dark plates behind the instructions, Atkinson Hyperlegible Next for text. |
 
 ## Determinism: one Kotlin simulation, verified on three engines
 
@@ -64,9 +64,9 @@ Measured on a Raspberry Pi class machine (4 cores, no GPU, software rendering) w
 | Unit and conformance tests | JVM 9 of 9, Kotlin/JS on Node 9 of 9 (2026-12-30/31) | [tests.txt](docs/measurements/tests.txt) |
 | House runs re-simulated in Chromium 156 | 12 of 12 identical score and digest | [chromium-verify.json](docs/measurements/chromium-verify.json) |
 | Browser checks with real input events (replay-checked board, one device per round, toggle input, operator PIN) | 9 of 9 | [e2e.txt](docs/measurements/e2e.txt) |
-| Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap +3.6 % from round 200 to 500 (+10.0 % from round 100 to 500, still settling) | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
-| Real-time unattended run, 59 minutes | 39 rounds, 0 errors; average cycle 89 s, longest 92 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 34 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
-| Hard reset from the operator panel, mid-round, 20 tries | worst 9.3 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
+| Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap flattens after the first 200 rounds: +14.7 % from round 100 to 200, +6.1 % from 200 to 500, +2.6 % from 300 to 500 (4.5 MB at round 100, 5.5 MB at round 500) | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
+| Real-time unattended run, 59 minutes | 39 rounds, 0 errors; average cycle 89 s, longest 92 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 36 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
+| Hard reset from the operator panel, mid-round, 20 tries | worst 4.4 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
 | Frame rate on this machine (no GPU, software rendering, 1920x1080) | median 24 fps; per-minute p99 frame interval median 66 ms, worst minute 683 ms. The renderer lowers its canvas resolution automatically below 28 fps. Not measured on a machine with a GPU. | live-soak-60min.jsonl |
 | Difficulty sweep, 8 seeded rounds per bot level | median score pro 5,545, good 3,328, average 996, novice 449; nobody hits the limit | [bot-sweep.txt](docs/measurements/bot-sweep.txt) |
 

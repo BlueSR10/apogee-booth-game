@@ -25,3 +25,5 @@ Third-party components (full license texts are in THIRD_PARTY_LICENSES/):
 - The webpack runtime that the Kotlin Gradle plugin adds to the bundled JavaScript: MIT License.
 
 All sounds are synthesized at run time with WebAudio. All graphics are drawn at run time with Canvas2D.
+
+The demo video's narration was synthesized with Piper using the "joe" voice (dataset license CC0, model card: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD). No voice recording is included in this repository.

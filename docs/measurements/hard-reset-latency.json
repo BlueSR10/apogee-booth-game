@@ -1,55 +1,55 @@
 {
  "runs": 20,
  "allBackToAttract": true,
- "worstMs": 9.3,
+ "worstMs": 4.4,
  "results": [
   {
    "run": 1,
    "modeBefore": "PLAY",
    "tickBefore": 608,
-   "resetMs": 9.3,
+   "resetMs": 3.3,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 2,
    "modeBefore": "PLAY",
    "tickBefore": 615,
-   "resetMs": 3.2,
+   "resetMs": 1.8,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 3,
    "modeBefore": "PLAY",
    "tickBefore": 622,
-   "resetMs": 1.6,
+   "resetMs": 1.8,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 4,
    "modeBefore": "PLAY",
    "tickBefore": 629,
-   "resetMs": 3.1,
+   "resetMs": 1.9,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 5,
    "modeBefore": "PLAY",
    "tickBefore": 636,
-   "resetMs": 7.6,
+   "resetMs": 4.4,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 6,
    "modeBefore": "PLAY",
    "tickBefore": 643,
-   "resetMs": 1.8,
+   "resetMs": 2,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 7,
    "modeBefore": "PLAY",
    "tickBefore": 650,
-   "resetMs": 1.7,
+   "resetMs": 1.4,
    "modeAfter": "ATTRACT"
   },
   {
@@ -63,21 +63,21 @@
    "run": 9,
    "modeBefore": "PLAY",
    "tickBefore": 664,
-   "resetMs": 2,
+   "resetMs": 2.9,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 10,
    "modeBefore": "PLAY",
    "tickBefore": 671,
-   "resetMs": 1.1,
+   "resetMs": 1.7,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 11,
    "modeBefore": "PLAY",
    "tickBefore": 678,
-   "resetMs": 1.9,
+   "resetMs": 1.5,
    "modeAfter": "ATTRACT"
   },
   {
@@ -91,56 +91,56 @@
    "run": 13,
    "modeBefore": "PLAY",
    "tickBefore": 692,
-   "resetMs": 1.5,
+   "resetMs": 1.4,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 14,
    "modeBefore": "PLAY",
    "tickBefore": 699,
-   "resetMs": 1.8,
+   "resetMs": 3.8,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 15,
    "modeBefore": "PLAY",
    "tickBefore": 706,
-   "resetMs": 1.2,
+   "resetMs": 1.6,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 16,
    "modeBefore": "PLAY",
    "tickBefore": 713,
-   "resetMs": 1.4,
+   "resetMs": 1.1,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 17,
    "modeBefore": "PLAY",
    "tickBefore": 720,
-   "resetMs": 3.1,
+   "resetMs": 2.8,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 18,
    "modeBefore": "PLAY",
    "tickBefore": 727,
-   "resetMs": 2,
+   "resetMs": 1.7,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 19,
    "modeBefore": "PLAY",
    "tickBefore": 734,
-   "resetMs": 2,
+   "resetMs": 2.5,
    "modeAfter": "ATTRACT"
   },
   {
    "run": 20,
    "modeBefore": "PLAY",
    "tickBefore": 741,
-   "resetMs": 1.9,
+   "resetMs": 2.7,
    "modeAfter": "ATTRACT"
   }
  ]

@@ -39,4 +39,4 @@ flowchart LR
 
 ## Difficulty tuning with bots
 
-`Planner` plays macro actions (wait, press until latched, hold n ticks, release) on copies of the world and ranks them by mechanical energy plus a reach bonus. `Bot` perturbs the timing (jitter in ticks) and picks among its top-k choices to imitate less precise players. `botSweep` prints score statistics per skill level; the rules constants in `Constants.kt` were tuned so a "pro" bot reaches the upper layers, an "average" bot reaches the Stratosphere and a "novice" still scores a few hundred points.
+`Planner` plays macro actions (wait, press until latched, hold n ticks, release) on copies of the world and ranks them by mechanical energy plus a reach bonus. `Bot` perturbs the timing (jitter in ticks) and picks among its top-k choices to imitate less precise players. `botSweep` prints score statistics per skill level; the rules constants in `Constants.kt` were tuned so a "pro" bot scores around 5,500 points, an "average" bot around 1,000 and a "novice" still scores a few hundred (see `docs/measurements/bot-sweep.txt`).

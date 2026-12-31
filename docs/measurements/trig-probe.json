@@ -1,0 +1,97 @@
+{
+ "node": "v26.15.1",
+ "chromium": "Chrome/156.0.0.0",
+ "rows": [
+  {
+   "fn": "sin",
+   "inputs": 200,
+   "jvmVsNode": 10,
+   "jvmVsChromium": 17,
+   "nodeVsChromium": 9
+  },
+  {
+   "fn": "cos",
+   "inputs": 200,
+   "jvmVsNode": 16,
+   "jvmVsChromium": 21,
+   "nodeVsChromium": 7
+  },
+  {
+   "fn": "tan",
+   "inputs": 200,
+   "jvmVsNode": 4,
+   "jvmVsChromium": 7,
+   "nodeVsChromium": 3
+  },
+  {
+   "fn": "atan",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 2,
+   "nodeVsChromium": 2
+  },
+  {
+   "fn": "atan2",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 5,
+   "nodeVsChromium": 5
+  },
+  {
+   "fn": "exp",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 15,
+   "nodeVsChromium": 15
+  },
+  {
+   "fn": "ln",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 4,
+   "nodeVsChromium": 4
+  },
+  {
+   "fn": "pow",
+   "inputs": 200,
+   "jvmVsNode": 20,
+   "jvmVsChromium": 20,
+   "nodeVsChromium": 0
+  },
+  {
+   "fn": "hypot",
+   "inputs": 200,
+   "jvmVsNode": 68,
+   "jvmVsChromium": 68,
+   "nodeVsChromium": 0
+  },
+  {
+   "fn": "tanh",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 0,
+   "nodeVsChromium": 0
+  },
+  {
+   "fn": "cbrt",
+   "inputs": 200,
+   "jvmVsNode": 23,
+   "jvmVsChromium": 12,
+   "nodeVsChromium": 17
+  },
+  {
+   "fn": "sqrt",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 0,
+   "nodeVsChromium": 0
+  },
+  {
+   "fn": "floor",
+   "inputs": 200,
+   "jvmVsNode": 0,
+   "jvmVsChromium": 0,
+   "nodeVsChromium": 0
+  }
+ ]
+}

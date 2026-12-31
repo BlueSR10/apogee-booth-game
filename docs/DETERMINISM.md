@@ -12,7 +12,7 @@ APOGEE verifies every leaderboard entry and every shared link by **re-simulating
 
 | Forbidden | Why |
 |---|---|
-| `sin cos tan atan atan2 exp ln pow hypot tanh cbrt` | Measured: results differ between the JVM and JavaScript, and `sin cos tan atan atan2 exp ln cbrt` even differ between Node 26 (V8 14.6) and Chromium 156 (V8 15.6). A kiosk browser that auto-updates could silently change replay results. |
+| `sin cos tan atan atan2 exp ln pow hypot tanh cbrt` | Measured with `tools/trig-probe.mjs` (200 fixed inputs per function, raw bits compared, output in [trig-probe.json](measurements/trig-probe.json)): on these inputs `sin cos tan pow hypot cbrt` differ between the JVM and Node, `sin cos tan atan atan2 exp ln cbrt` differ between Node 26 (V8 14.6) and Chromium 156 (V8 15.6), and `hypot` differs by up to 68 of 200 inputs. `tanh` matched on these inputs but is not specified to match, so it is forbidden too. A kiosk browser that auto-updates could silently change replay results. |
 | `Float` | Kotlin/JS represents `Float` as a 64-bit double, so arithmetic differs from the JVM. |
 | `Long` in hot loops | Emulated in JavaScript, slow and a source of platform differences. |
 | `toString()` of numbers in hashes | Formats differ (`100.0` vs `100`). The digest hashes quantized integers. |

@@ -26,6 +26,8 @@ external interface Ctx {
     var textBaseline: String
     var shadowBlur: Double
     var shadowColor: String
+    var shadowOffsetX: Double
+    var shadowOffsetY: Double
     fun save()
     fun restore()
     fun translate(x: Double, y: Double)

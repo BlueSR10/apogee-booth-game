@@ -260,6 +260,7 @@ class Renderer(private val canvas: dynamic) {
             ctx.globalAlpha = 1.0
             flash = max(0.0, flash - dt * 1.6)
         }
+        if (s.mode == apogee.booth.Mode.ATTRACT) layerBanner = 0.0
         if (layerBanner > 0.0) {
             drawLayerBanner(s)
             layerBanner = max(0.0, layerBanner - dt * 0.45)

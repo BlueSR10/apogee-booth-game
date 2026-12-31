@@ -36,7 +36,21 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         ctx.textAlign = align
         ctx.textBaseline = baseline
         ctx.fillStyle = color
+        shadowOn()
         ctx.fillText(s, x, y)
+        shadowOff()
+    }
+
+    private fun shadowOn() {
+        ctx.shadowColor = "rgba(0,12,40,0.55)"
+        ctx.shadowOffsetX = 0.0
+        ctx.shadowOffsetY = 2.0 * unit
+        ctx.shadowBlur = 0.0
+    }
+
+    private fun shadowOff() {
+        ctx.shadowColor = "rgba(0,0,0,0)"
+        ctx.shadowOffsetY = 0.0
     }
 
     fun body(s: String, x: Double, y: Double, size: Double, color: String, align: String = "left", weight: Int = 500) {
@@ -44,7 +58,9 @@ class Ui(private val ctx: Ctx, var palette: Palette) {
         ctx.textAlign = align
         ctx.textBaseline = "alphabetic"
         ctx.fillStyle = color
+        shadowOn()
         ctx.fillText(s, x, y)
+        shadowOff()
     }
 
     fun panel(x: Double, y: Double, pw: Double, ph: Double, alpha: Double = 0.82) {

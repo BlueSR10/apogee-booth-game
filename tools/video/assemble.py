@@ -77,7 +77,7 @@ def add(scene, parts):
 
 
 if not audio_only:
-    honest = drawtext('Real build, rendered frame by frame - inputs replayed from recorded bot runs', 0.8, 5.0, 30)
+    honest = drawtext('Real build rendered frame by frame - inputs from recorded bot runs - sound effects re-created from the game audio recipes', 0.8, 6.0, 26, 'h-175')
     # 1
     add('s1-hook', [clip_from_frames('s1', 's1-hook', [honest])])
     # 2: slow motion first, then the diagram
@@ -91,14 +91,15 @@ if not audio_only:
     if sped:
         a, b = min(sped) / FPS, (max(sped) + 1) / FPS
         caps3.append(drawtext('3x speed', a, b, 44, 'h-300'))
-    caps3.append(drawtext('Purple ghost: the house pro on the same course', 3.5, 9.5, 30, 'h-300'))
+    caps3.insert(0, drawtext('Bot inputs, real build, frame by frame', 3.0, 7.0, 30, 'h-300'))
+    caps3.append(drawtext('Purple ghost: the house pro on the same course', 8.0, 14.0, 30, 'h-300'))
     add('s3-round', [clip_from_frames('s3', 's3-round', caps3)])
     # 4
     add('s4-result', [clip_from_frames('s4a', 's4-result', [drawtext('Result card: rank, gap to the house pro, replay QR', 0.5, 6.5, 32)]), phone_clip('s4b', 0)])
     # 5
     add('s5-booth', [clip_from_frames('s5a', 's5a-aurora-attract', [drawtext('Everyone climbs together: half of the daily goal unlocks the aurora', 0.3, 4.0, 32)]),
                      clip_from_frames('s5b', 's5b-aurora-play', [drawtext('Aurora active: perfect chains count double', 0.3, 3.0, 32)]),
-                     clip_from_frames('s5c', 's5c-operator', [drawtext('Operator panel: hard reset back to the attract loop', 0.3, 4.0, 32)]),
+                     clip_from_frames('s5c', 's5c-operator', ['crop=1280:720:320:180,scale=1920:1080:flags=lanczos', drawtext('Operator panel: hard reset back to the attract loop', 0.3, 4.0, 32)]),
                      clip_from_frames('s5d', 's5d-spectator', [drawtext('Second screen: live scoreboard from the same page, no server', 0.3, 4.0, 32)])])
     # 6
     third = T['s6-proof'] / 3
