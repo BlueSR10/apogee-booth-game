@@ -100,7 +100,7 @@ if not audio_only:
     add('s5-booth', [clip_from_frames('s5a', 's5a-aurora-attract', [drawtext('Later that day the booth passes half of its daily goal and the aurora unlocks', 0.3, 4.0, 32)]),
                      clip_from_frames('s5b', 's5b-aurora-play', [drawtext('Aurora active: perfect chains count double', 0.3, 3.0, 32)]),
                      clip_from_frames('s5c', 's5c-operator', ['crop=1280:720:320:180,scale=1920:1080:flags=lanczos', drawtext('Operator panel: Hard reset to attract (worst of 20 tries: %s ms)' % json.load(open('docs/measurements/hard-reset-latency.json'))['worstMs'], 0.3, 4.0, 32, '40')]),
-                     clip_from_frames('s5d', 's5d-spectator', [drawtext('Second screen: live scoreboard from the same page, no server', 0.3, 4.0, 32)])])
+                     clip_from_frames('s5d', 's5d-spectator', [drawtext('Second screen during a round: live scoreboard from the same page, no server', 0.3, 4.0, 32)])])
     # 6
     third = T['s6-proof'] / 3
     add('s6-proof', [clip_from_png(f's6{i}', f'{work}/cards/proof-{i}.png', third) for i in (1, 2, 3)])

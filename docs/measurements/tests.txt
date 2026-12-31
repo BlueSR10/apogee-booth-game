@@ -9,7 +9,7 @@ JVM (JDK 25, IntelliJ IDEA runtime): 9 tests, 0 failures, run at 2026-12-30T23:5
   ConformanceTest.replayIsRepeatable[jvm]
   ConformanceTest.scriptedInputGoldenDigests[jvm]
   ConformanceTest.codecRoundTrip[jvm]
-Kotlin/JS on Node 26: 9 tests, 0 failures, run at 2026-12-31T01:10:22.822Z
+Kotlin/JS on Node 26: 9 tests, 0 failures, run at 2026-12-31T02:14:03.196Z
   KioskTest.fullCycleStaysWithinTwoMinutes[js, node]
   KioskTest.walkingAwayDuringPlayEndsTheRoundAndResets[js, node]
   KioskTest.resultAcceptsNextPlayerOnlyAfterMinimumTime[js, node]

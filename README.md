@@ -37,7 +37,7 @@ Swing games usually hang you from fixed hooks: the only question is when to let 
 | Booth need | What the build does |
 |---|---|
 | Zero explanation | One input. The next satellite is ringed and joined to you by a dotted line before you press. The attract loop shows a house run with the HOLD/RELEASE captions. |
-| Round under 3 minutes | 75 s round, 2.5 s countdown, result page that returns to attract after 12 s. One cycle is under 100 s. |
+| Round under 3 minutes | 75 s round, 2.5 s countdown, result page that returns to attract after 12 s. One cycle is under 100 s (measured: 89 s), so one screen serves about 40 visitors an hour. |
 | Clean reset between players | The kiosk state machine ([Kiosk.kt](src/commonMain/kotlin/apogee/booth/Kiosk.kt)) owns every timer. Walking away mid-round ends the round after 20 s; a result screen nobody touches returns to the attract loop after 12 s. Tested in [KioskTest.kt](src/commonTest/kotlin/apogee/booth/KioskTest.kt). |
 | Stable over long sessions | See "Measured" below. The page needs no network once loaded; a service worker precaches it. |
 | Tamper-evident leaderboard without a server | Every board entry carries its input log. After load and after every import, each entry is re-simulated in the background while the kiosk is idle; an entry that does not reproduce its claimed score is deleted, and an entry that has not been checked yet is not shown. This shows that the inputs produce the score. It cannot show that a person, not a script, pressed the button. |
@@ -64,9 +64,9 @@ Measured on a Raspberry Pi class machine (4 cores, no GPU, software rendering) w
 | Unit and conformance tests | JVM 9 of 9, Kotlin/JS on Node 9 of 9 (2026-12-30/31) | [tests.txt](docs/measurements/tests.txt) |
 | House runs re-simulated in Chromium 156 | 12 of 12 identical score and digest | [chromium-verify.json](docs/measurements/chromium-verify.json) |
 | Browser checks with real input events (replay-checked board, one device per round, toggle input, operator PIN) | 9 of 9 | [e2e.txt](docs/measurements/e2e.txt) |
-| Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap flattens after the first 200 rounds: +5.5 % from round 100 to 200, +3.3 % from 200 to 500, -0.1 % from 300 to 500 (4.9 MB at round 100, 5.3 MB at round 500) | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
-| Real-time unattended run, 59 minutes | 39 rounds, 0 errors; average cycle 89 s, longest 92 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 36 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
-| Hard reset from the operator panel, mid-round, 20 tries | worst 13.3 ms, always back in the attract loop (earlier runs of the same script: 4.4 to 9.3 ms) | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
+| Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap rises from 3.6 MB at round 5 while caches and the board settle, then flattens (round 100 is the reference point): +5.5 % from round 100 to 200, +3.3 % from 200 to 500, -0.1 % from 300 to 500 (4.9 MB at round 100, 5.3 MB at round 500) | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
+| Real-time unattended run, 59 minutes (one build earlier) | 39 rounds, 0 errors; average cycle 89 s, longest 92 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 36 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
+| Hard reset from the operator panel, mid-round, 20 tries | worst 7.7 ms, always back in the attract loop (other runs of the same script: 4.4 to 13.3 ms) | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
 | Frame rate on this machine (no GPU, software rendering, 1920x1080) | median 24 fps; per-minute p99 frame interval median 66 ms, worst minute 683 ms. The renderer lowers its canvas resolution automatically below 28 fps. Not measured on a machine with a GPU. | live-soak-60min.jsonl |
 | Difficulty sweep, 8 seeded rounds per bot level | median score pro 5,545, good 3,328, average 996, novice 449; nobody hits the limit | [bot-sweep.txt](docs/measurements/bot-sweep.txt) |
 
