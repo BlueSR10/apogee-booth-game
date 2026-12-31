@@ -7,8 +7,8 @@ Every number in the README and the Devpost text comes from a file here. The mach
 | `tests.txt` | Gradle test summary (JVM and Kotlin/JS on Node) | after the final formatter pass |
 | `chromium-verify.json` | the twelve house runs re-simulated inside Chromium | `tools/verify-houses.mjs` |
 | `e2e.txt` | browser checks with real input events | `tools/e2e.mjs` |
-| `soak-500-rounds-full-board.json` | 500 accelerated rounds, board pre-filled to 590 entries | `tools/soak.mjs`; run on the build before three small later changes (service-worker cache stamp, license files in the site, a course check when the board re-simulates entries) |
-| `live-soak-60min.jsonl` | 59-minute real-time unattended run, one sample per minute | `tools/soak-live.mjs`; run on the build before three small later changes (service-worker cache stamp, license files in the site, a course check when the board re-simulates entries) |
+| `soak-500-rounds-full-board.json` | 500 accelerated rounds, board pre-filled to 590 entries | `tools/soak.mjs`; run on the build before three small later changes (service-worker cache stamp, license files in the site, a course and round-length check when the board re-simulates entries) |
+| `live-soak-60min.jsonl` | 59-minute real-time unattended run, one sample per minute | `tools/soak-live.mjs`; run on the build before three small later changes (service-worker cache stamp, license files in the site, a course and round-length check when the board re-simulates entries) |
 | `hard-reset-latency.json` | hard reset from the operator panel in the middle of a round, 20 tries | `tools/reset-latency.mjs` |
 | `bot-sweep.txt` | score statistics of bots of four skill levels | `./gradlew botSweep` |
 | `trig-probe.json` | bit-for-bit comparison of math functions on the JVM, Node and Chromium | `TrigProbe.kt` and `tools/trig-probe.mjs` |

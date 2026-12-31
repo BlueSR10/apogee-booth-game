@@ -1,6 +1,6 @@
 PASS  forged score on a valid replay is replaced by the re-simulated score  (FORGED|5689|4959;)
-PASS  damaged replay is rejected and removed  (rejected=2)
-PASS  a valid replay of another course cannot enter this course board  (rejected=2)
+PASS  damaged replay is rejected and removed  (rejected=3)
+PASS  a replay of another course or of twice the round length cannot enter the board  (rejected=3)
 PASS  a mouse press starts the countdown  (READY)
 PASS  round is running  (PLAY)
 PASS  keyboard is ignored during a mouse round
@@ -9,4 +9,4 @@ PASS  toggle input: first press holds, second press releases  (true/false)
 PASS  operator panel stays closed with a wrong PIN and counts the attempt  (denied=1)
 PASS  operator panel opens with the right PIN
 
-10 passed, 0 failed. 2026-12-31T05:28:19.403Z. Chromium Chrome/156.0.0.0
+10 passed, 0 failed. 2026-12-31T06:03:37.444Z. Chromium Chrome/156.0.0.0

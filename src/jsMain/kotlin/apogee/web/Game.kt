@@ -401,6 +401,7 @@ class Game(private val canvas: dynamic) {
         val d = Codec.decode(e.code)
         val o = d?.let { Replay.simulate(it.run) }
         if (d != null && o != null && e.course in HouseRuns.ALL.indices && d.run.seed == HouseRuns.ALL[e.course].seed &&
+            d.run.ticks == K.ROUND_TICKS &&
             o.digest == d.claimedDigest && o.score == d.claimedScore
         ) {
             verified[e.code] = Verified(o.score, o.maxAlt)

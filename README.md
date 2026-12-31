@@ -66,7 +66,7 @@ Measured on a Raspberry Pi class machine (4 cores, no GPU, software rendering) w
 | Browser checks with real input events (replay-checked board, one device per round, toggle input, operator PIN) | 10 of 10 | [e2e.txt](docs/measurements/e2e.txt) |
 | Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap 3.6 MB at round 5, 4.9 MB at round 100 and 5.4 MB at round 500: +11.1 % from round 100 to 500 (+6.2 % from 100 to 200, +4.6 % from 200 to 500, +1.7 % from 300 to 500), so growth slows but the 10 % target is missed by about one point | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
 | Real-time unattended run, 59 minutes | 39 rounds, 0 errors; average cycle 89 s, longest 89 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 36 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
-| Hard reset from the operator panel, mid-round, 20 tries | worst 6.2 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
+| Hard reset from the operator panel, mid-round, 20 tries | worst 13.3 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
 | Frame rate on this machine (no GPU, software rendering, 1920x1080) | median 24 fps; per-minute p99 frame interval median 83 ms, worst minute 883 ms. The renderer lowers its canvas resolution automatically below 28 fps. Not measured on a machine with a GPU. | live-soak-60min.jsonl |
 | Difficulty sweep, 8 seeded rounds per bot level | median score pro 5,545, good 3,328, average 996, novice 449; nobody hits the limit | [bot-sweep.txt](docs/measurements/bot-sweep.txt) |
 

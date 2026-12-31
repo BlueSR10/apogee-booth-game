@@ -2,11 +2,11 @@ Kover 0.9.11 (JetBrains) line coverage of the jvmTest run, 2026-12-31
 Command: ./gradlew koverLog koverXmlReport  (build/reports/kover/report.xml)
 
 apogee.bots                      0 of    75 lines    0.0%
-apogee.tools                     0 of    98 lines    0.0%
+apogee.tools                     0 of   114 lines    0.0%
 apogee.sim                     423 of   458 lines   92.4%
 apogee.replay                  108 of   114 lines   94.7%
 apogee.booth                   111 of   128 lines   86.7%
 
-all packages                   642 of   873 lines   73.5%
+all packages                   642 of   889 lines   72.2%
 
 apogee.bots and apogee.tools are command-line tools for tuning and generating house runs; they are exercised by running them, not by jvmTest.

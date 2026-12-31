@@ -23,9 +23,11 @@ const codes = await A('houseCodes()');
 
 // 1. Board entries are re-simulated: a forged score is replaced, a damaged replay is deleted.
 const good = codes[0];
+// the first house run replayed for twice the length of a real round: it reproduces its own score and digest but is not a real round
+const overlong = 'AQAAAhCoRvsBACYLGxAhEC0XLQsVFyMQERcpFykXGR8ZHx8fJR8tFycXKRclHy0XKR8VFx0EAR8lFykQDwsrHx8QKwsZEBEHGxArHwcBLQsdHx8EAR8VByEBAQEBBysHKwEXAQEBAQEBHycXCRAbEC0fExctFx0XLRAXBy0XBwEBAQEBDgsOARIBDh8OAQ4HDgQOBAsHFxAtFxsBAQEBAQEBAQEBAQEBAR8XEBcBAQEBAQEBAQQDFw8fHR8bHx0fIx8tAQEBAQEBBwQHIx8tByEBARAbHwkBAQEOFw4BJgEtAS0QLRcbASEBLRcfHyUfIwEBAQEBAQEBAQEBAQEBAQEfIxfZLK0QuFI';
 const damaged = good.slice(0, 20) + (good[20] === 'A' ? 'B' : 'A') + good.slice(21);
 const entry = (code, score, callsign, course = 0) => ({ code, score, alt: 1, at: Date.now(), callsign, course });
-await b.eval(`localStorage.setItem('apogee.store.v1', JSON.stringify({ entries: [${JSON.stringify(entry(good, 999999, 'FORGED'))}, ${JSON.stringify(entry(damaged, 5000, 'DAMAGED'))}, ${JSON.stringify(entry(codes[3], 5000, 'WRONGCOURSE', 0))}], ascent: 0, ascentDay: 0, rounds: 0, aborted: 0, cycleSecondsTotal: 0, houseOverrides: {} }))`);
+await b.eval(`localStorage.setItem('apogee.store.v1', JSON.stringify({ entries: [${JSON.stringify(entry(good, 999999, 'FORGED'))}, ${JSON.stringify(entry(damaged, 5000, 'DAMAGED'))}, ${JSON.stringify(entry(codes[3], 5000, 'WRONGCOURSE', 0))}, ${JSON.stringify(entry(overlong, 9000, 'OVERLONG', 0))}], ascent: 0, ascentDay: 0, rounds: 0, aborted: 0, cycleSecondsTotal: 0, houseOverrides: {} }))`);
 await b.send('Page.reload');
 await b.wait(1200);
 await A('setCourse(0)');
@@ -34,7 +36,7 @@ const msg = JSON.parse(await A('board()'));
 const st1 = await state();
 check('forged score on a valid replay is replaced by the re-simulated score', msg.top.split(';').some((r) => r.split('|')[0] !== '' && Number(r.split('|')[1]) < 999999 && Number(r.split('|')[1]) > 1000), msg.top);
 check('damaged replay is rejected and removed', !msg.top.includes('DAMAGED'), `rejected=${st1.rejected}`);
-check('a valid replay of another course cannot enter this course board', st1.rejected === 2 && !msg.top.includes('WRONGCOURSE'), `rejected=${st1.rejected}`);
+check('a replay of another course or of twice the round length cannot enter the board', st1.rejected === 3 && !msg.top.includes('WRONGCOURSE') && !msg.top.includes('OVERLONG'), `rejected=${st1.rejected}`);
 
 // 2. One device per round: after a mouse press starts the round, the keyboard is ignored until the round is over.
 await b.send('Page.reload');
