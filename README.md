@@ -7,7 +7,7 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 
 | | |
 |---|---|
-| Play in the browser | https://bluesr10.github.io/apogee-booth-game/ (static site, works offline once loaded) |
+| Play in the browser | https://bluesr10.github.io/apogee-booth-game/ (static site; a service worker precaches it for offline use when it is served over https, which this project has not tested offline) |
 | Demo video (under 3 minutes) | linked from the Devpost entry for this project |
 | License | Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
 | Stack | Kotlin Multiplatform 2.4.21 (JS + JVM), Gradle 9.7.0, Canvas2D, WebAudio |
@@ -23,14 +23,14 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 
 * **HOLD** the button (any key, mouse, touch or gamepad button): the tether latches onto the satellite the ring is pointing at and reels you in. Reeling in while you swing speeds you up.
 * **RELEASE**: you fly on with all that speed. Catch the next satellite on the way up.
-* Two timings decide everything: *when to grab* (satellites drift on their own orbits: 40 % of them in the Troposphere, 70 % in the Stratosphere, 85 % in the Mesosphere and all of them above) and *when to let go*.
+* Two timings decide everything: *when to grab* (each satellite has a 40 % chance to drift on its own orbit in the Troposphere, 70 % in the Stratosphere, 85 % in the Mesosphere and 100 % above; on the twelve shipped courses that comes to about 40 %, 65 %, 88 % and 100 %) and *when to let go*.
 * A catch that gains height chains into a **perfect chain** and a growing multiplier. Missing the next catch breaks it.
 * Fall below the safety net and it throws you back up, at the cost of about a second of stun and a short climb back.
 * Five layers: Troposphere, Stratosphere, Mesosphere, Thermosphere, Exosphere. Reach 7,000 m ("the limit") and the round ends early with a time bonus.
 
 ## How it differs from other swing games
 
-Swing games usually hang you from fixed hooks: the only question is when to let go. In APOGEE most hooks are **satellites on their own orbits** (40 % of them in the Troposphere, 70 % in the Stratosphere, 85 % in the Mesosphere, all of them in the two top layers; the share is set in `Course.kt`). That adds a second question, *when to grab*, because the anchor is moving when you latch on, and reeling in a moving anchor trades its motion and the tether's length for speed. A catch that is early, late or on the wrong side of the orbit gives a different launch, so the same course plays differently from one attempt to the next. Around that single mechanic the project adds what a booth needs and a jam game usually lacks: a serverless replay QR, a shared booth goal that changes the rules for later players, and an operator panel.
+Swing games usually hang you from fixed hooks: the only question is when to let go. In APOGEE most hooks are **satellites on their own orbits**: each satellite has a 40 % chance to orbit in the Troposphere, 70 % in the Stratosphere, 85 % in the Mesosphere and 100 % in the two top layers (`Course.kt`; about 40 %, 65 %, 88 % and 100 % on the twelve shipped courses), so the first layer plays like a swing game and the upper layers add the second timing. That adds a second question, *when to grab*, because the anchor is moving when you latch on, and reeling in a moving anchor trades its motion and the tether's length for speed. A catch that is early, late or on the wrong side of the orbit gives a different launch, so the same course plays differently from one attempt to the next. Around that single mechanic the project adds what a booth needs and a jam game usually lacks: a serverless replay QR, a shared booth goal that changes the rules for later players, and an operator panel.
 
 ## Built for the booth, not just for one player
 
@@ -51,7 +51,7 @@ Swing games usually hang you from fixed hooks: the only question is when to let 
 
 ## Determinism: one Kotlin simulation, verified on three engines
 
-The whole game rules live in `src/commonMain/kotlin/apogee/sim`. The step function uses only `+ - * / sqrt floor` on doubles and integer arithmetic. Trigonometry is forbidden in the simulation because `sin`, `cos`, `atan2`, `exp`, `pow` and friends give different results on the JVM and in JavaScript (and even between Node and Chromium). Orbits advance by rotating with literal pre-computed cos/sin steps ([Tables.kt](src/commonMain/kotlin/apogee/sim/Tables.kt)).
+The whole game rules live in `src/commonMain/kotlin/apogee/sim`. The step function uses only basic arithmetic (`+ - * /`), `sqrt`, `floor`, `abs`, `min`, `max` and comparisons on doubles, plus integer arithmetic. Trigonometry is forbidden in the simulation because `sin`, `cos`, `atan2`, `exp`, `pow` and friends give different results on the JVM and in JavaScript (and even between Node and Chromium). Orbits advance by rotating with literal pre-computed cos/sin steps ([Tables.kt](src/commonMain/kotlin/apogee/sim/Tables.kt)).
 
 `ConformanceTest` replays twelve runs recorded on the JVM and asserts that the score and the rolling state digest match **exactly** on the JVM (`jvmTest`) and in Node (`jsNodeTest`); the same twelve codes were also verified inside Chromium (`window.__apogee.verify`). Details: [docs/DETERMINISM.md](docs/DETERMINISM.md).
 
@@ -66,7 +66,7 @@ Measured on a Raspberry Pi class machine (4 cores, no GPU, software rendering) w
 | Browser checks with real input events (replay-checked board, one device per round, toggle input, operator PIN) | 9 of 9 | [e2e.txt](docs/measurements/e2e.txt) |
 | Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap rises from 3.6 MB at round 5 while caches and the board settle, then flattens (round 100 is the reference point): +5.5 % from round 100 to 200, +3.3 % from 200 to 500, -0.1 % from 300 to 500 (4.9 MB at round 100, 5.3 MB at round 500) | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
 | Real-time unattended run, 59 minutes (one build earlier) | 39 rounds, 0 errors; average cycle 89 s, longest 92 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 36 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
-| Hard reset from the operator panel, mid-round, 20 tries | worst 7.7 ms, always back in the attract loop (other runs of the same script: 4.4 to 13.3 ms) | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
+| Hard reset from the operator panel, mid-round, 20 tries | worst 7.7 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
 | Frame rate on this machine (no GPU, software rendering, 1920x1080) | median 24 fps; per-minute p99 frame interval median 66 ms, worst minute 683 ms. The renderer lowers its canvas resolution automatically below 28 fps. Not measured on a machine with a GPU. | live-soak-60min.jsonl |
 | Difficulty sweep, 8 seeded rounds per bot level | median score pro 5,545, good 3,328, average 996, novice 449; nobody hits the limit | [bot-sweep.txt](docs/measurements/bot-sweep.txt) |
 

@@ -1,7 +1,7 @@
 # APOGEE demo video: storyboard
 
 Length: 2 min 45 s (164.9 s; the limit is under 3 minutes)
-frame by frame through its capture mode (`?capture`) and Chromium; nothing is mocked up. Inputs in the footage come from
+Every frame of game footage is the real build, rendered frame by frame through its capture mode (`?capture`) and Chromium; nothing is mocked up. Inputs in the footage come from
 recorded bot runs, which the captions say. Narration is synthesized speech (Piper, voice "joe", dataset license CC0: https://huggingface.co/rhasspy/piper-voices, en/en_US/joe/medium/MODEL_CARD). Sound effects are re-created from the recipes in `src/jsMain/kotlin/apogee/web/Audio.kt` at the moments the game logged its events.
 
 | # | Time | On screen | Narration (docs/video/narration.json) |

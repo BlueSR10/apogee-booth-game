@@ -95,7 +95,7 @@ if not audio_only:
     caps3.append(drawtext('Purple ghost: the house pro on the same course', 8.0, 14.0, 30, 'h-300'))
     add('s3-round', [clip_from_frames('s3', 's3-round', caps3)])
     # 4
-    add('s4-result', [clip_from_frames('s4a', 's4-result', [drawtext('Result card: rank, gap to the house pro, replay QR', 0.5, 6.5, 32)]), phone_clip('s4b', 0)])
+    add('s4-result', [clip_from_frames('s4a', 's4-result', [drawtext('Result card: rank, gap to the house pro, replay QR', 0.5, 6.5, 32, '40')]), phone_clip('s4b', 0)])
     # 5
     add('s5-booth', [clip_from_frames('s5a', 's5a-aurora-attract', [drawtext('Later that day the booth passes half of its daily goal and the aurora unlocks', 0.3, 4.0, 32)]),
                      clip_from_frames('s5b', 's5b-aurora-play', [drawtext('Aurora active: perfect chains count double', 0.3, 3.0, 32)]),
