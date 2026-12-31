@@ -24,8 +24,8 @@ const codes = await A('houseCodes()');
 // 1. Board entries are re-simulated: a forged score is replaced, a damaged replay is deleted.
 const good = codes[0];
 const damaged = good.slice(0, 20) + (good[20] === 'A' ? 'B' : 'A') + good.slice(21);
-const entry = (code, score, callsign) => ({ code, score, alt: 1, at: Date.now(), callsign, course: 0 });
-await b.eval(`localStorage.setItem('apogee.store.v1', JSON.stringify({ entries: [${JSON.stringify(entry(good, 999999, 'FORGED'))}, ${JSON.stringify(entry(damaged, 5000, 'DAMAGED'))}], ascent: 0, ascentDay: 0, rounds: 0, aborted: 0, cycleSecondsTotal: 0, houseOverrides: {} }))`);
+const entry = (code, score, callsign, course = 0) => ({ code, score, alt: 1, at: Date.now(), callsign, course });
+await b.eval(`localStorage.setItem('apogee.store.v1', JSON.stringify({ entries: [${JSON.stringify(entry(good, 999999, 'FORGED'))}, ${JSON.stringify(entry(damaged, 5000, 'DAMAGED'))}, ${JSON.stringify(entry(codes[3], 5000, 'WRONGCOURSE', 0))}], ascent: 0, ascentDay: 0, rounds: 0, aborted: 0, cycleSecondsTotal: 0, houseOverrides: {} }))`);
 await b.send('Page.reload');
 await b.wait(1200);
 await A('setCourse(0)');
@@ -33,7 +33,8 @@ await A('fast(60)');
 const msg = JSON.parse(await A('board()'));
 const st1 = await state();
 check('forged score on a valid replay is replaced by the re-simulated score', msg.top.split(';').some((r) => r.split('|')[0] !== '' && Number(r.split('|')[1]) < 999999 && Number(r.split('|')[1]) > 1000), msg.top);
-check('damaged replay is rejected and removed', st1.rejected === 1 && !msg.top.includes('DAMAGED'), `rejected=${st1.rejected}`);
+check('damaged replay is rejected and removed', !msg.top.includes('DAMAGED'), `rejected=${st1.rejected}`);
+check('a valid replay of another course cannot enter this course board', st1.rejected === 2 && !msg.top.includes('WRONGCOURSE'), `rejected=${st1.rejected}`);
 
 // 2. One device per round: after a mouse press starts the round, the keyboard is ignored until the round is over.
 await b.send('Page.reload');

@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     kotlin("multiplatform") version "2.4.21"
     kotlin("plugin.serialization") version "2.4.21"
@@ -49,8 +51,23 @@ tasks.register<JavaExec>("runMain") {
     dependsOn("jvmMainClasses")
 }
 
-// Stamp the service-worker cache name so a redeployed build replaces what a kiosk cached earlier.
+// The service worker's cache name carries a hash of the built script, so a redeployed build replaces what a kiosk cached earlier.
+tasks.matching { it.name == "jsBrowserDistribution" }.configureEach {
+    doLast {
+        val dir = (this as org.gradle.api.tasks.Sync).destinationDir
+        val sw = File(dir, "sw.js")
+        val script = File(dir, "apogee.js")
+        if (sw.exists() && script.exists()) {
+            val hash = MessageDigest.getInstance("SHA-256").digest(script.readBytes()).joinToString("") { "%02x".format(it) }.take(12)
+            sw.writeText(sw.readText().replace(Regex("'apogee-[^']*'"), "'apogee-$hash'"))
+        }
+    }
+}
+
+// Ship the notices with the site, because the bundle contains third-party code.
 tasks.withType<ProcessResources>().configureEach {
-    val stamp = System.currentTimeMillis().toString()
-    filesMatching("sw.js") { filter { line: String -> line.replace("__BUILD__", stamp) } }
+    if (name == "jsProcessResources") {
+        from(rootDir) { include("NOTICE"); include("LICENSE") }
+        from(File(rootDir, "THIRD_PARTY_LICENSES")) { into("licenses") }
+    }
 }

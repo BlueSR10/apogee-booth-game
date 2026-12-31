@@ -254,7 +254,7 @@ with wave.open(f'{work}/mix.wav', 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
 if True:
-    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{work}/video-silent.mp4', '-i', f'{work}/mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest',
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{work}/video-silent.mp4', '-i', f'{work}/mix.wav', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-shortest',
          '-movflags', '+faststart', out])
     probe = run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).stdout.strip()
     print('video duration', probe, 's')

@@ -7,7 +7,7 @@ Entry for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3
 
 | | |
 |---|---|
-| Play in the browser | https://bluesr10.github.io/apogee-booth-game/ (static site; a service worker precaches it for offline use when it is served over https, which this project has not tested offline) |
+| Play in the browser | https://bluesr10.github.io/apogee-booth-game/ (static site; designed to run offline after the first load: a service worker precaches it when served over https; offline use has not been tested in this project) |
 | Demo video (under 3 minutes) | linked from the Devpost entry for this project |
 | License | Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
 | Stack | Kotlin Multiplatform 2.4.21 (JS + JVM), Gradle 9.7.0, Canvas2D, WebAudio |
@@ -37,9 +37,9 @@ Swing games usually hang you from fixed hooks: the only question is when to let 
 | Booth need | What the build does |
 |---|---|
 | Zero explanation | One input. The next satellite is ringed and joined to you by a dotted line before you press. The attract loop shows a house run with the HOLD/RELEASE captions. |
-| Round under 3 minutes | 75 s round, 2.5 s countdown, result page that returns to attract after 12 s. One cycle is under 100 s (measured: 89 s), so one screen serves about 40 visitors an hour. |
+| Round under 3 minutes | 75 s round, 2.5 s countdown, result page that returns to attract after 12 s. One cycle is under 100 s (measured: 89 s), so one screen serves up to about 40 visitors an hour (back-to-back rounds). |
 | Clean reset between players | The kiosk state machine ([Kiosk.kt](src/commonMain/kotlin/apogee/booth/Kiosk.kt)) owns every timer. Walking away mid-round ends the round after 20 s; a result screen nobody touches returns to the attract loop after 12 s. Tested in [KioskTest.kt](src/commonTest/kotlin/apogee/booth/KioskTest.kt). |
-| Stable over long sessions | See "Measured" below. The page needs no network once loaded; a service worker precaches it. |
+| Stable over long sessions | See "Measured" below. The page needs no network once loaded from a file; when hosted, a service worker is designed to precache it (not yet tested offline). |
 | Tamper-evident leaderboard without a server | Every board entry carries its input log. After load and after every import, each entry is re-simulated in the background while the kiosk is idle; an entry that does not reproduce its claimed score is deleted, and an entry that has not been checked yet is not shown. This shows that the inputs produce the score. It cannot show that a person, not a script, pressed the button. |
 | Share a result | The result card shows a QR code. It opens `?r=<replay>`, which re-simulates the run on the phone, shows it as verified and offers a button to play. No account, nothing uploaded. |
 | Beat the pro | Every course ships a house pro run. Staff can record any visitor's round as the new house ghost from the operator panel. |
@@ -63,10 +63,10 @@ Measured on a Raspberry Pi class machine (4 cores, no GPU, software rendering) w
 |---|---|---|
 | Unit and conformance tests | JVM 18 of 18, Kotlin/JS on Node 18 of 18 (2026-12-30/31) | [tests.txt](docs/measurements/tests.txt) |
 | House runs re-simulated in Chromium 156 | 12 of 12 identical score and digest | [chromium-verify.json](docs/measurements/chromium-verify.json) |
-| Browser checks with real input events (replay-checked board, one device per round, toggle input, operator PIN) | 9 of 9 | [e2e.txt](docs/measurements/e2e.txt) |
-| Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap rises from 3.6 MB at round 5 while caches and the board settle, then flattens (round 100 is the reference point): +6.2 % from round 100 to 200, +4.6 % from 200 to 500, +1.7 % from 300 to 500 (4.9 MB at round 100, 5.4 MB at round 500) | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
-| Real-time unattended run, 59 minutes | 39 rounds, 0 errors; average cycle 89 s, longest 89 s (limit 120 s); heap 3.3 MB at minute 5, 3.7 MB at minute 59 while the board grew by 37 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
-| Hard reset from the operator panel, mid-round, 20 tries | worst 13.1 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
+| Browser checks with real input events (replay-checked board, one device per round, toggle input, operator PIN) | 10 of 10 | [e2e.txt](docs/measurements/e2e.txt) |
+| Accelerated soak, 500 full rounds, board pre-filled to 590 entries | 0 errors; heap 3.6 MB at round 5, 4.9 MB at round 100 and 5.4 MB at round 500: +11.1 % from round 100 to 500 (+6.2 % from 100 to 200, +4.6 % from 200 to 500, +1.7 % from 300 to 500), so growth slows but the 10 % target is missed by about one point | [soak-500-rounds-full-board.json](docs/measurements/soak-500-rounds-full-board.json) |
+| Real-time unattended run, 59 minutes | 39 rounds, 0 errors; average cycle 89 s, longest 89 s (limit 120 s); heap 3.4 MB at minute 5, 3.7 MB at minute 59 while the board grew by 36 entries | [live-soak-60min.jsonl](docs/measurements/live-soak-60min.jsonl) |
+| Hard reset from the operator panel, mid-round, 20 tries | worst 6.2 ms, always back in the attract loop | [hard-reset-latency.json](docs/measurements/hard-reset-latency.json) |
 | Frame rate on this machine (no GPU, software rendering, 1920x1080) | median 24 fps; per-minute p99 frame interval median 83 ms, worst minute 883 ms. The renderer lowers its canvas resolution automatically below 28 fps. Not measured on a machine with a GPU. | live-soak-60min.jsonl |
 | Difficulty sweep, 8 seeded rounds per bot level | median score pro 5,545, good 3,328, average 996, novice 449; nobody hits the limit | [bot-sweep.txt](docs/measurements/bot-sweep.txt) |
 

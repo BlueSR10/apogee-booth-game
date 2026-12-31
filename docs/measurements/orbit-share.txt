@@ -1,0 +1,6 @@
+Orbiting satellites per layer on the 12 shipped courses (the start anchor counts as a static satellite)
+Troposphere    149 of  372   40.1 %
+Stratosphere   318 of  494   64.4 %
+Mesosphere     481 of  545   88.3 %
+Thermosphere   599 of  599  100.0 %
+Exosphere      812 of  812  100.0 %
